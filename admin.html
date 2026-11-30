@@ -212,6 +212,14 @@ body.vloga-recepcija #uvozBtn,body.vloga-recepcija #blExp,body.vloga-recepcija .
 .tel-napaka{color:#c0392b}
 .tel-opozorilo{color:#9a5b00;background:#fff4e0;border-radius:8px;padding:.45rem .65rem}
 .tel-ok{color:#3f8f5b}
+/* račun brez salona (npr. skrbnik platforme) */
+body.brez-salona .toolbar, body.brez-salona .side, body.brez-salona #catLegend{display:none!important}
+.brez-salona-kartica{max-width:520px;margin:3.5rem auto;padding:2rem 1.6rem;text-align:center;line-height:1.6;color:var(--sb-ink-2)}
+.brez-salona-kartica h2{font-family:var(--sb-serif);font-weight:500;font-size:1.6rem;letter-spacing:-.01em;color:var(--sb-ink);margin:0 0 .6rem}
+.brez-salona-kartica p{margin:0 0 1.2rem}
+.brez-salona-kartica a{color:var(--sb-ink)}
+a.brez-salona-gumb{display:inline-block;background:var(--sb-ink);color:#fff!important;text-decoration:none;padding:.75rem 1.4rem;border-radius:999px;font-weight:600}
+.brez-salona-namig{font-size:.85rem;color:var(--sb-muted);margin-top:1.4rem!important}
 /* povzetek virov spletnih rezervacij (Stranke) */
 .vir-box{background:#fff;border-radius:12px;padding:.85rem 1rem;margin:0 0 1rem;box-shadow:0 1px 6px rgba(28,26,25,.06)}
 .vir-hd{font-size:.82rem;font-weight:600;color:var(--navy);margin-bottom:.55rem}
@@ -739,6 +747,6 @@ header .who .who-naziv{ font-family:var(--sb-sans); }
 
 <script src="/js/dom.js?v=20261119"></script>
 <script src="/vendor/supabase-2.119.1.js"></script>
-<script src="/js/admin.js?v=20261119b"></script>
+<script src="/js/admin.js?v=20261130"></script>
 </body>
 </html>

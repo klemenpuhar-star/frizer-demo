@@ -35,8 +35,18 @@ function izberiSalon(s){
       return {vloga:x.vloga, id:x.app_salons.id, slug:x.app_salons.slug, ime:x.app_salons.ime};
     }).sort(function(a,b){return a.ime.localeCompare(b.ime,'sl');});
     povezavaSuperadmin();
+    document.body.classList.toggle('brez-salona',!MOJI_SALONI.length);
     if(!MOJI_SALONI.length){
-      calScroll.innerHTML='<div class="empty" style="padding:3rem 1rem;line-height:1.6">Vaš račun še ni povezan z nobenim salonom.<br>Za dostop se obrnite na skrbnika platforme.</div>';
+      calScroll.innerHTML='<div class="empty" style="padding:3rem 1rem;line-height:1.6">Nalagam …</div>';
+      sb.rpc('app_je_superadmin').then(function(r){
+        var sa=!r.error&&r.data===true;
+        calScroll.innerHTML='<div class="brez-salona-kartica">'
+          +(sa?'<h2>Ste skrbnik platforme</h2><p>Vaš račun ni član nobenega salona, zato tukaj ni koledarja. Salone, člane in obračun urejate v superadminu.</p>'
+              +'<a class="btn brez-salona-gumb" href="/superadmin">Odpri superadmin</a>'
+              +'<p class="brez-salona-namig">Za ogled admina, kot ga vidi salon, se prijavite z računom primera salona (demo@slotbee.si).</p>'
+            :'<h2>Račun še ni povezan s salonom</h2><p>Lastnik salona vam mora dodati dostop (Nastavitve → Dostopi). Če ste lastnik, pišite na <a href="mailto:info@slotbee.si">info@slotbee.si</a>.</p>')
+          +'</div>';
+      });
       return false;
     }
     var zelen=new URLSearchParams(location.search).get('s')||lsGet('admin_salon');
