@@ -1840,14 +1840,19 @@ function risiCrtoZdaj(days){
   function nariši(){
     var stare=calScroll.querySelectorAll('.crta-zdaj'); stare.forEach(function(e){e.remove();});
     var zdaj=new Date(), di=isoOf(zdaj);
-    var col=calScroll.querySelector('.col[data-date="'+di+'"]');
-    if(!col) return;                                  /* danasnji dan ni v pogledu */
+    /* danes je lahko več stolpcev (dnevni pogled po zaposlenih): črta gre čez vse,
+       pika je v prvem, ura v zadnjem stolpcu */
+    var cols=calScroll.querySelectorAll('.col[data-date="'+di+'"]');
+    if(!cols.length) return;                          /* danasnji dan ni v pogledu */
     var min=zdaj.getHours()*60+zdaj.getMinutes();
-    var el=document.createElement('div');
-    el.className='crta-zdaj';
-    el.style.top=(min*PXMIN)+'px';
-    el.innerHTML='<span class="crta-pika"></span><span class="crta-ura">'+pad(zdaj.getHours())+':'+pad(zdaj.getMinutes())+'</span>';
-    col.appendChild(el);
+    cols.forEach(function(col,i){
+      var el=document.createElement('div');
+      el.className='crta-zdaj';
+      el.style.top=(min*PXMIN)+'px';
+      el.innerHTML=(i===0?'<span class="crta-pika"></span>':'')
+        +(i===cols.length-1?'<span class="crta-ura">'+pad(zdaj.getHours())+':'+pad(zdaj.getMinutes())+'</span>':'');
+      col.appendChild(el);
+    });
   }
   nariši();
   CRTA_TIMER=setInterval(nariši, 60000);              /* osvezi vsako minuto */
@@ -1881,8 +1886,10 @@ function renderCal(days,bookings,blocks){
   var N=cols.length;var gw=isMobile()?44:64;var gc=gw+'px repeat('+N+',1fr)';
   var h='<div class="cal '+(N>1?'multi':'')+'"><div class="cal-head" style="grid-template-columns:'+gc+'"><div></div>';
   cols.forEach(function(c){var d=c.d;var info=c.zid?dayInfoZ(d,c.zid):dayInfo(d);var hcls=info.closed?'off':(info.arrangement?'arr':'');var tt=info.praznik?' title="'+esc(info.praznik)+'"':'';var pz=info.praznik?'<div class="praznik">'+esc(info.praznik)+'</div>':'';
-    var naslov=poZap?('<div class="dow zap-ime">'+(c.zid?zapPika(c.zid)+esc(zapIme(c.zid)):'Nedodeljeno')+'</div>'):('<div class="dow">'+(N===1?DOWF:DOW)[(d.getDay()+6)%7]+'</div>');
-    h+='<div class="dayhead '+hcls+(isoOf(d)===isoToday()?' today':'')+'"'+tt+'>'+naslov+'<div class="dnum">'+pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()+'</div>'+pz+'</div>';});
+    /* dnevni pogled po zaposlenih: datum je že v naslovu, v glavi stolpca je ime zaposlenega */
+    var vsebina=poZap?('<div class="dnum zap-naslov">'+(c.zid?zapPika(c.zid)+esc(zapIme(c.zid)):'Nedodeljeno')+'</div>')
+      :('<div class="dow">'+(N===1?DOWF:DOW)[(d.getDay()+6)%7]+'</div><div class="dnum">'+pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()+'</div>');
+    h+='<div class="dayhead '+hcls+(isoOf(d)===isoToday()?' today':'')+'"'+tt+'>'+vsebina+pz+'</div>';});
   h+='</div><div class="cal-body" style="grid-template-columns:'+gc+'"><div class="gutter" style="height:'+TOTAL+'px">';
   for(var hh=H0;hh<=H1;hh++){h+='<div class="hr" style="top:'+((hh-H0)*HOUR_PX)+'px">'+pad(hh)+':00</div>';}
   h+='</div>';
