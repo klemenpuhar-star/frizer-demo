@@ -697,7 +697,7 @@ function loadSlotList(){
   if(dow===0){ area.innerHTML='<div class="bk-slot-msg">Nedelja smo zaprti.</div>'; return; }
   if(PRAZNIKI[ds]){ area.innerHTML='<div class="bk-slot-msg">Ta dan smo zaprti zaradi praznika.</div>'; return; }
   if(dcZa(ds)==='dogovor'){
-    area.innerHTML='<div class="bk-slot-msg">📞 <strong>Ta dan je po dogovoru</strong><br/>'
+    area.innerHTML='<div class="bk-slot-msg"><strong>Ta dan je po dogovoru</strong><br/>'
       +'Pokličite <a href="tel:'+APP.telefonIntl+'" style="color:var(--coral)">'+APP.telefon+'</a>.</div>';
     return;
   }
@@ -801,7 +801,7 @@ function renderFoot3(){ }
 /* ── STEP NUJNI TERMIN ─────────────────────────────────────── */
 function renderStepNujni(){
   body.innerHTML='<div class="bk-step-label">Nujni termin</div><div class="bk-step-title">Dogovor po klicu</div>'
-    +'<div class="bk-nujni-box"><div class="bk-nujni-label">📞 Po dogovoru</div>'
+    +'<div class="bk-nujni-box"><div class="bk-nujni-label">Po dogovoru</div>'
     +'Po oddaji obrazca vas pokličemo za potrditev termina. Vpišite nam vaš želeni datum in čas.</div>'
     +'<div class="bk-field"><label class="bk-label">Željeni datum in čas *</label>'
     +'<input class="bk-input" id="nujniNote" type="text" placeholder="npr. Četrtek 12. junij, med 10 in 12" value="'+esc(state.nujniNote||'')+'"></div>';

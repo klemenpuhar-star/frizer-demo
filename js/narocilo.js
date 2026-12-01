@@ -375,7 +375,7 @@ function saveEdit(){
       return;
     }
     loadBooking();
-    setTimeout(function(){ app.insertAdjacentHTML('afterbegin','<div class="note note-ok">Spremembe so shranjene. 💛</div>'); },350);
+    setTimeout(function(){ app.insertAdjacentHTML('afterbegin','<div class="note note-ok">Spremembe so shranjene.</div>'); },350);
   });
 }
 

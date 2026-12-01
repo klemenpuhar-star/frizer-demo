@@ -625,6 +625,15 @@ header .who .who-naziv{ font-family:var(--sb-sans); }
 .uvoz-btn:hover, .obr-copy:hover{ background:var(--sb-honey-soft); }
 .mcell .mcount{ font-weight:600; }
 .vir-trak i{ background:var(--sb-honey); }
+/* ── dostopnost (WCAG 2.2 AA): kontrast sivih besedil, izbran dan, sosednji meseci ── */
+.bl-kpi span,.bl-kpi i,.bl-svc,.bl-r span,.obr-row label,.obr-op,.obr-total,.kos-prazno,.kos-opt span,.kos-novart span,.d-head-sub,.op-lab,.bl-mesec span,.bl-mesec i{color:var(--sb-muted)!important}
+.empty,.mini-dow,.dayhead .dow,.gutter .hr,.month .mhead div{opacity:1!important;color:var(--sb-muted)}
+.mini-day.today.sel{color:var(--sb-honey)!important}
+.mcell.out{opacity:1}.mcell.out .mnum{color:#6B6E75}.mcell.out{background:#FAFAF8}
+.cards a[href^="tel:"],.cards a[href^="mailto:"]{color:var(--sb-ink)}
+.bl-glavni .bl-kpi span,.bl-glavni>span,.bl-glavni>i,.bl-glavni span,.bl-glavni i{color:rgba(255,255,255,.78)!important}
+.cal-scroll:focus-visible{outline:2px solid var(--sb-honey);outline-offset:-2px}
+.vidno-skrito{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 <link rel="stylesheet" href="/slotbee.css">
 </head>
@@ -645,7 +654,7 @@ header .who .who-naziv{ font-family:var(--sb-sans); }
 
 <div id="appView" class="hidden">
   <header>
-    <div class="brand"><span class="sb-logo" data-app="slotbee"></span><span class="loc"></span><img data-app="logo" alt="" class="logo-img" data-skrij-napaka /><span class="salon-hd"><span data-app="pecat"></span><b data-app="kratko"></b></span><span class="brand-tag" style="opacity:.32;letter-spacing:.05em">v62 · 13.11.</span></div>
+    <div class="brand"><span class="sb-logo" data-app="slotbee"></span><span class="loc"></span><img data-app="logo" alt="" class="logo-img" data-skrij-napaka /><span class="salon-hd"><span data-app="pecat"></span><b data-app="kratko"></b></span></div>
     <div class="right"><span class="who" id="whoLabel"></span><button class="btn-ghost" id="pwdBtn">Geslo</button><button class="btn-ghost" id="logoutBtn">Odjava</button></div>
   </header>
 
@@ -655,7 +664,7 @@ header .who .who-naziv{ font-family:var(--sb-sans); }
     <button class="nav-btn" id="nextBtn">&#8250;</button>
     <span class="range" id="rangeLabel"></span>
     <button class="btn-ghost" id="newBtn">+ Nova rezervacija</button>
-    <button class="btn-ghost" id="blockToggle">&#128197; Opravek</button>
+    <button class="btn-ghost" id="blockToggle">Opravek</button>
     <select id="zapFilter" class="zap-filter hidden" title="Prikaži koledar zaposlenega"></select>
     <div class="seg">
       <button data-mode="day" class="active">Dan</button>
@@ -692,7 +701,7 @@ header .who .who-naziv{ font-family:var(--sb-sans); }
     <div class="layout">
       <aside class="side"><div class="mini-stack" id="mini"></div></aside>
       <div class="main">
-        <div class="cal-scroll" id="calScroll"></div>
+        <div class="cal-scroll" id="calScroll" tabindex="0" role="region" aria-label="Koledar terminov"></div>
         <div class="cards hidden" id="nujniList"></div>
         <div class="stranke hidden" id="strankeView"></div>
         <div class="blagajna hidden" id="blagajnaView"></div>
@@ -749,6 +758,6 @@ header .who .who-naziv{ font-family:var(--sb-sans); }
 
 <script src="/js/dom.js?v=20261119"></script>
 <script src="/vendor/supabase-2.119.1.js"></script>
-<script src="/js/admin.js?v=20261130b"></script>
+<script src="/js/admin.js?v=20261130c"></script>
 </body>
 </html>

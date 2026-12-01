@@ -154,9 +154,9 @@ function izrisiNastavitve(box){
       var x=dcMap[d]||{nacin:'zaprto',od:null,do_:null};
       return '<div class="bl-row" style="flex-wrap:wrap"><div class="bl-l" style="min-width:7rem"><b>'+DN[d]+'</b></div>'
         +'<div class="bl-r" style="flex-wrap:wrap">'
-        +'<select id="nsDcN'+d+'">'+[['odprto','Odprto'],['dogovor','Po dogovoru'],['zaprto','Zaprto']].map(function(n){return '<option value="'+n[0]+'"'+(x.nacin===n[0]?' selected':'')+'>'+n[1]+'</option>';}).join('')+'</select>'
-        +'<input type="time" id="nsDcOd'+d+'" value="'+esc(x.od?String(x.od).slice(0,5):'')+'"> – '
-        +'<input type="time" id="nsDcDo'+d+'" value="'+esc(x.do_?String(x.do_).slice(0,5):'')+'"></div></div>';
+        +'<select id="nsDcN'+d+'" aria-label="'+DN[d]+' – način">'+[['odprto','Odprto'],['dogovor','Po dogovoru'],['zaprto','Zaprto']].map(function(n){return '<option value="'+n[0]+'"'+(x.nacin===n[0]?' selected':'')+'>'+n[1]+'</option>';}).join('')+'</select>'
+        +'<input type="time" id="nsDcOd'+d+'" aria-label="'+DN[d]+' od" value="'+esc(x.od?String(x.od).slice(0,5):'')+'"> – '
+        +'<input type="time" id="nsDcDo'+d+'" aria-label="'+DN[d]+' do" value="'+esc(x.do_?String(x.do_).slice(0,5):'')+'"></div></div>';
     }).join('')+'</div>'
     +'<div class="obr-btns"><button class="act save" id="nsSaveDc">Shrani delovni čas</button></div>'
     +'<div class="d-edit-msg" id="nsMsgDc"></div></div>';
@@ -1288,7 +1288,7 @@ function openUvozIzvoz(){
    +'<div class="ui-card"><div class="ui-ico">⬇</div><b>Izvoz v Excel</b><p class="uvoz-sub">Vse stranke ('+CUSTOMERS.length+') v eni tabeli – za varnostno kopijo ali urejanje. Datoteko lahko pozneje uvozite nazaj.</p><button type="button" class="btn uvoz-potrdi" id="uiIzvozi">Izvozi v Excel</button></div>'
    +'<div class="ui-card"><div class="ui-ico">⬆</div><b>Uvoz iz Excela</b><p class="uvoz-sub">Datoteka .xlsx, .xls ali .csv. Pred shranjevanjem boste videli predogled. Obstoječe stranke se ne podvojijo.</p><button type="button" class="btn uvoz-btn" id="uiIzberi">Izberi datoteko</button><input type="file" id="uvozFile" accept=".xlsx,.xls,.csv" hidden></div>'
    +'</div>'
-   +'<p class="uvoz-sub" style="margin-top:.8rem">🔒 Datoteka vsebuje osebne podatke strank. Hranite jo varno in je ne pošiljajte naprej. V opombe ne vpisujte zdravstvenih podatkov.</p>'
+   +'<p class="uvoz-sub" style="margin-top:.8rem">Datoteka vsebuje osebne podatke strank. Hranite jo varno in je ne pošiljajte naprej. V opombe ne vpisujte zdravstvenih podatkov.</p>'
    +'<div id="uvozVsebina"></div></div>';
   document.body.appendChild(ov);
   document.getElementById('uiZapri').onclick=function(){ov.remove();};
@@ -1368,7 +1368,7 @@ function uvozShrani(R,btn){
 
 function skrijBlagajno(){["blagajnaView","nastavitveView"].forEach(function(id){var b=document.getElementById(id);if(b)b.classList.add("hidden");});}
 /* ── BLAGAJNA: obracun opravljenih storitev ───────────────────── */
-var NACINI=[['gotovina','💶 Gotovina'],['kartica','💳 Kartica'],['nakazilo','🏦 Nakazilo']];
+var NACINI=[['gotovina','Gotovina'],['kartica','Kartica'],['nakazilo','Nakazilo']];
 function nacinIme(n){for(var i=0;i<NACINI.length;i++){if(NACINI[i][0]===n)return NACINI[i][1];}return n;}
 function stevilo(v){var n=parseFloat(String(v==null?'':v).replace(',','.'));return isNaN(n)?0:n;}
 
@@ -1500,7 +1500,7 @@ function obrPreveri(b){
       box.innerHTML='<div class="obr-done">'
         +'<div class="obr-done-hd">✓ Obračunano · '+nacinIme(o.nacin)+(stevilo(o.popust)>0?(' · popust '+eur(o.popust)):'')+'</div>'
         +'<div class="obr-big">Za blagajno: <b>'+eur(o.znesek)+'</b>'
-        +'<button class="obr-copy" id="obrCopy" title="Kopiraj znesek">📋 kopiraj</button></div>'
+        +'<button class="obr-copy" id="obrCopy" title="Kopiraj znesek">Kopiraj</button></div>'
         +'<div class="obr-rn"><label>Št. računa iz miniBLAGAJNE'
         +'<input type="text" id="obrRn" value="'+esc(o.stevilka_racuna||'')+'" placeholder="npr. 12-1-2026"></label>'
         +'<button class="obr-rn-save" id="obrRnSave">Shrani</button><span id="obrRnMsg"></span></div>'
@@ -1508,9 +1508,9 @@ function obrPreveri(b){
       var cp=box.querySelector('#obrCopy');
       if(cp)cp.addEventListener('click',function(){
         var t=Number(o.znesek).toFixed(2).replace('.',',');
-        if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t);cp.textContent='✓ kopirano';}
+        if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t);cp.textContent='✓ Kopirano';}
         else{cp.textContent=t;}
-        setTimeout(function(){cp.textContent='📋 kopiraj';},1800);
+        setTimeout(function(){cp.textContent='Kopiraj';},1800);
       });
       var rs=box.querySelector('#obrRnSave');
       if(rs)rs.addEventListener('click',function(){
@@ -1527,7 +1527,7 @@ function obrPreveri(b){
         sb.from('obracuni').delete().eq('id',o.id).then(function(){obrPreveri(b);});
       });
     } else {
-      box.innerHTML='<button class="act obr-open" id="obrOpen">💶 Obračunaj</button>';
+      box.innerHTML='<button class="act obr-open" id="obrOpen">Obračunaj</button>';
       document.getElementById('obrOpen').addEventListener('click',function(){obrObrazec(b);});
     }
   });
@@ -1578,15 +1578,15 @@ function loadBlagajna(){
     var vs=function(arr,n){return arr.filter(function(o){return !n||o.nacin===n;}).reduce(function(a,o){return a+stevilo(o.znesek);},0);};
     var h='<div class="bl-top">'
       +'<div class="bl-kpi bl-glavni"><span>Danes skupaj</span><b>'+eur(vs(dnevni))+'</b><i>'+dnevni.length+' obračunov</i></div>'
-      +'<div class="bl-kpi"><span>💶 Gotovina</span><b>'+eur(vs(dnevni,'gotovina'))+'</b></div>'
-      +'<div class="bl-kpi"><span>💳 Kartica</span><b>'+eur(vs(dnevni,'kartica'))+'</b></div>'
-      +'<div class="bl-kpi"><span>🏦 Nakazilo</span><b>'+eur(vs(dnevni,'nakazilo'))+'</b></div>'
+      +'<div class="bl-kpi"><span>Gotovina</span><b>'+eur(vs(dnevni,'gotovina'))+'</b></div>'
+      +'<div class="bl-kpi"><span>Kartica</span><b>'+eur(vs(dnevni,'kartica'))+'</b></div>'
+      +'<div class="bl-kpi"><span>Nakazilo</span><b>'+eur(vs(dnevni,'nakazilo'))+'</b></div>'
       +'<div class="bl-kpi bl-mesec"><span>Mesec '+(cur.getMonth()+1)+'/'+cur.getFullYear()+'</span><b>'+eur(vs(mesecni))+'</b><i>'+mesecni.length+' obračunov</i></div>'
       +'</div>'
       +blPoZaposlenih(dnevni,mesecni,vs)
-      +(dnevni.filter(function(o){return !o.stevilka_racuna;}).length?('<div class="bl-opoz">📋 Brez vpisane številke računa: '+dnevni.filter(function(o){return !o.stevilka_racuna;}).length+' — račun izdajte v miniBLAGAJNI, številko pa vpišite pri terminu.</div>'):'')
+      +(dnevni.filter(function(o){return !o.stevilka_racuna;}).length?('<div class="bl-opoz">Brez vpisane številke računa: '+dnevni.filter(function(o){return !o.stevilka_racuna;}).length+' — račun izdajte v miniBLAGAJNI, številko pa vpišite pri terminu.</div>'):'')
       +'<div class="bl-actions"><button class="btn bl-add" id="blAdd">+ Prost vnos</button>'
-      +'<button class="btn bl-exp" id="blExp">⬇ Izvozi mesec v Excel</button></div>'
+      +'<button class="btn bl-exp" id="blExp">Izvozi mesec v Excel</button></div>'
       +'<div id="blForm"></div>';
     if(!dnevni.length){ h+='<div class="empty">Ta dan še ni obračunov.</div>'; }
     else {
@@ -1669,7 +1669,7 @@ function blIzvoz(){
       ws['!cols']=[{wch:11},{wch:7},{wch:24},{wch:34},{wch:9},{wch:9},{wch:10},{wch:11},{wch:14},{wch:22}];
       var wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Promet');
       XLSX.writeFile(wb,'Promet_'+(APP.kratko||'')+'_'+cur.getFullYear()+'-'+pad(cur.getMonth()+1)+'.xlsx');
-      btn.disabled=false; btn.textContent='⬇ Izvozi mesec v Excel';
+      btn.disabled=false; btn.textContent='Izvozi mesec v Excel';
     });
   });
 }
@@ -1744,7 +1744,7 @@ function refreshStrankeList(){
     hd.addEventListener('click',function(){
       var c=list[+hd.getAttribute('data-ci')], hist=hd.nextElementSibling.nextElementSibling;
       if(!hist.classList.contains('hidden')){hist.classList.add('hidden');hist.innerHTML='';return;}
-      var hh=c.opomba?('<div class="hist-row" style="cursor:default"><span class="h-svc">📝 '+esc(c.opomba)+'</span></div>'):'';
+      var hh=c.opomba?('<div class="hist-row" style="cursor:default"><span class="h-svc">Opomba: '+esc(c.opomba)+'</span></div>'):'';
       if(!c.bookings.length) hh+='<div class="hist-row" style="cursor:default"><span class="h-svc">Še brez rezervacij v sistemu.</span></div>';
       c.bookings.forEach(function(b){cache[b.id]=b;hh+='<div class="hist-row" data-id="'+b.id+'"><span class="h-date">'+(b.booking_date?(prettyShort(b.booking_date)+' '+hm(b.start_time)):'Po dogovoru')+'</span><span class="h-svc">'+esc(b.services_text||b.service_name||'')+'</span><span class="h-price">'+eur(b.total_price)+'</span>'+badge(b.status)+'</div>';});
       hist.innerHTML=hh; hist.classList.remove('hidden');
@@ -1987,11 +1987,11 @@ function renderMonth(cells,counts,dcats){
 var tip=document.getElementById('tip');
 function tipBooking(b){
   if(!b)return '';
-  var gap=(b.gap_duration_min>0)?'<div class="tip-row">⏳ vmesni prosti čas '+b.gap_after_min+'+'+b.gap_duration_min+' min</div>':'';
+  var gap=(b.gap_duration_min>0)?'<div class="tip-row">Vmesni prosti čas '+b.gap_after_min+'+'+b.gap_duration_min+' min</div>':'';
   return '<div class="tip-t">'+hm(b.start_time)+'–'+hm(b.end_time)+'</div>'
     +'<div class="tip-n">'+esc(b.customer_name||'—')+'</div>'
     +(b.zaposleni_id&&ZAPMAP[b.zaposleni_id]?'<div class="tip-row">'+zapPika(b.zaposleni_id)+esc(zapIme(b.zaposleni_id))+'</div>':(ZAP.length?'<div class="tip-row">nedodeljeno</div>':''))
-    +(b.customer_phone?'<div class="tip-row">📞 '+esc(b.customer_phone)+'</div>':'')
+    +(b.customer_phone?'<div class="tip-row">Tel. '+esc(b.customer_phone)+'</div>':'')
     +'<div class="tip-row">'+esc(b.services_text||b.service_name||'')+'</div>'
     +(b.note?'<div class="tip-row" style="font-style:italic">'+esc(b.note)+'</div>':'')+gap
     +'<div class="tip-foot"><span class="tip-price">'+eur(b.total_price)+'</span>'+badge(b.status)+'</div>';
@@ -2020,15 +2020,15 @@ function openDetail(b){
   if(!b)return;
   EDBK=b;
   hideTip();
-  var gap=(b.gap_duration_min>0)?('<div class="d-meta">⏳ vmesni prosti čas: '+b.gap_after_min+'+'+b.gap_duration_min+' min</div>'):'';
+  var gap=(b.gap_duration_min>0)?('<div class="d-meta">Vmesni prosti čas: '+b.gap_after_min+'+'+b.gap_duration_min+' min</div>'):'';
   detailBody.innerHTML=''
     +'<div class="d-head"><div class="d-head-ime">'+esc(b.customer_name||'—')+'</div>'
       +'<div class="d-head-sub">'+(b.booking_date?(prettyDate(b.booking_date)+' · '+hm(b.start_time)+'–'+hm(b.end_time)):'Po dogovoru / nujni')+'</div></div>'
     +'<div class="d-time">'+(b.booking_date?((b.total_duration_min||0)+' min'):'')+'</div>'
     +'<div class="d-svc">'+esc(b.services_text||b.service_name||'—')+'</div>'
-    +'<div class="d-meta">'+(b.customer_phone?('📞 <a href="tel:'+esc(b.customer_phone)+'">'+esc(b.customer_phone)+'</a>'):'')+(b.customer_email?('<br>✉️ '+esc(b.customer_email)):'')+'</div>'
+    +'<div class="d-meta">'+(b.customer_phone?('Tel. <a href="tel:'+esc(b.customer_phone)+'">'+esc(b.customer_phone)+'</a>'):'')+(b.customer_email?('<br>E-pošta: '+esc(b.customer_email)):'')+'</div>'
     +(b.note?('<div class="d-note">'+esc(b.note)+'</div>'):'')+gap
-    +(b.vir?('<div class="d-meta" style="opacity:.75">🔗 Prišla prek: '+esc(virOznaka(b.vir))+'</div>'):'')
+    +(b.vir?('<div class="d-meta" style="opacity:.75">Prišla prek: '+esc(virOznaka(b.vir))+'</div>'):'')
     +'<div class="d-row"><span class="price">'+eur(b.total_price)+'</span>'+badge(b.status)+'</div>'
     +'<div class="d-edit">'
       +'<div class="d-edit-hd">Uredi termin in storitve</div>'
@@ -2342,7 +2342,7 @@ function odpriOpravek(bl){
     +'<div class="op-btns">'
     +'<button type="button" class="btn op-shrani" id="opShrani">Shrani opis</button>'
     +'<button type="button" class="btn op-vrini" id="opVrini">+ Vrini termin ob '+esc(hm(bl.start_time))+'</button>'
-    +'<button type="button" class="btn op-brisi" id="opBrisi">🗑 Odstrani opravek</button>'
+    +'<button type="button" class="btn op-brisi" id="opBrisi">Odstrani opravek</button>'
     +'</div><div id="opMsg" class="uvoz-sub"></div></div>';
   document.body.appendChild(ov);
   document.getElementById('opZapri').onclick=function(){ov.remove();};
