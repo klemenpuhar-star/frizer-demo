@@ -1561,7 +1561,7 @@ function obrObrazec(b){
 /* --- pogled Blagajna --- */
 function loadBlagajna(){
   calScroll.classList.add('hidden'); nujniList.classList.add('hidden');
-  document.getElementById('strankeView').classList.add('hidden');
+  document.getElementById('strankeView').classList.add('hidden'); skrijBlagajno();
   var box=document.getElementById('blagajnaView'); box.classList.remove('hidden');
   resetMiniHeight();
   document.getElementById('rangeLabel').textContent='Blagajna · '+prettyDate(isoOf(cur));
@@ -1675,7 +1675,7 @@ function blIzvoz(){
 }
 
 function loadStranke(){
-  calScroll.classList.add('hidden');nujniList.classList.add('hidden');document.getElementById('strankeView').classList.remove('hidden');
+  calScroll.classList.add('hidden');nujniList.classList.add('hidden');skrijBlagajno();document.getElementById('strankeView').classList.remove('hidden');
   resetMiniHeight();
   document.getElementById('rangeLabel').textContent='Stranke';
   var box=document.getElementById('strankeView');
