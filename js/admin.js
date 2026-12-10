@@ -1936,10 +1936,10 @@ function renderCal(days,bookings,blocks){
       :('<div class="dow">'+(N===1?DOWF:DOW)[(d.getDay()+6)%7]+'</div><div class="dnum">'+pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()+'</div>');
     h+='<div class="dayhead '+hcls+(isoOf(d)===isoToday()?' today':'')+'"'+tt+'>'+vsebina+pz+'</div>';});
   h+='</div><div class="cal-body" style="grid-template-columns:'+gc+'"><div class="gutter" style="height:'+TOTAL+'px">';
-  for(var hh=H0;hh<=H1;hh++){h+='<div class="hr" style="top:'+((hh-H0)*HOUR_PX)+'px">'+pad(hh)+':00</div>';}
+  for(var hh=H0;hh<=H1;hh++){h+='<div class="hr" style="top:'+((hh-H0)*HOUR_PX)+'px">'+pad(hh)+':00</div>'+(hh<H1?'<div class="hr pol" style="top:'+((hh-H0)*HOUR_PX+HOUR_PX/2)+'px">:30</div>':'');}
   h+='</div>';
   cols.forEach(function(c){
-    var d=c.d,info=c.zid?dayInfoZ(d,c.zid):dayInfo(d),di=isoOf(d),col='<div class="col" data-date="'+di+'"'+(c.zid?' data-zap="'+c.zid+'"':'')+' style="height:'+TOTAL+'px">';
+    var d=c.d,info=c.zid?dayInfoZ(d,c.zid):dayInfo(d),di=isoOf(d),col='<div class="col" data-date="'+di+'"'+(c.zid?' data-zap="'+c.zid+'"':'')+' style="height:'+TOTAL+'px;'+mrezaUr()+'">';
     if(info.closed)col+='<div class="off-band closed" style="top:0;height:'+TOTAL+'px"></div>';
     else if(info.arrangement)col+='<div class="off-band arr" style="top:0;height:'+TOTAL+'px"></div>';
     else if(info.h){if(info.h[0]>H0)col+='<div class="off-band closed" style="top:0;height:'+((info.h[0]-H0)*HOUR_PX)+'px"></div>';if(info.h[1]<H1)col+='<div class="off-band closed" style="top:'+((info.h[1]-H0)*HOUR_PX)+'px;height:'+((H1-info.h[1])*HOUR_PX)+'px"></div>';}
@@ -1997,6 +1997,7 @@ function renderCal(days,bookings,blocks){
     SMER=0;
   }
   calScroll.querySelectorAll('.col').forEach(function(colEl){
+    if(window.matchMedia&&window.matchMedia('(hover:hover)').matches) kazalecUre(colEl);
     colEl.addEventListener('dblclick',function(e){
       if(e.target.closest('.ev'))return;
       var rect=colEl.getBoundingClientRect();
@@ -2008,6 +2009,27 @@ function renderCal(days,bookings,blocks){
   });
   syncCalHeight();
   syncMiniHeight();
+}
+
+/* mreža ur: polna ura (izrazita), pol ure (svetla), četrt ure (komaj vidna) – točno na merilu HOUR_PX */
+function mrezaUr(){
+  var hp=HOUR_PX;
+  return 'background-image:linear-gradient(to bottom,#DDD6CA 0,#DDD6CA 1px,transparent 1px),'
+    +'linear-gradient(to bottom,#ECE7DF 0,#ECE7DF 1px,transparent 1px),'
+    +'linear-gradient(to bottom,#F5F2ED 0,#F5F2ED 1px,transparent 1px);'
+    +'background-size:100% '+hp+'px,100% '+(hp/2)+'px,100% '+(hp/4)+'px;background-repeat:repeat-y';
+}
+/* kazalec ure pod miško (namizje): črta in čas, zaokrožen na 15 min – kam bo termin vpisan ob dvokliku */
+function kazalecUre(colEl){
+  var k=document.createElement('div'); k.className='kazalec-ure'; k.innerHTML='<span></span>'; colEl.appendChild(k);
+  colEl.addEventListener('mousemove',function(e){
+    if(e.target.closest('.ev')){ k.style.display='none'; return; }
+    var rect=colEl.getBoundingClientRect(), mins=H0*60+(e.clientY-rect.top)/PXMIN;
+    mins=Math.round(mins/15)*15; if(mins<H0*60||mins>=H1*60){ k.style.display='none'; return; }
+    k.style.display='block'; k.style.top=((mins-H0*60)*PXMIN)+'px';
+    k.firstChild.textContent=pad(Math.floor(mins/60))+':'+pad(mins%60);
+  });
+  colEl.addEventListener('mouseleave',function(){ k.style.display='none'; });
 }
 
 function renderMonth(cells,counts,dcats){

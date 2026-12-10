@@ -107,7 +107,10 @@ header .who .who-mail{opacity:.65}
 @media(max-width:820px){.dayhead .praznik{font-size:.5rem}}
 .gutter{position:relative;height:624px}
 .gutter .hr{position:absolute;right:6px;font-size:.64rem;opacity:.5;transform:translateY(-50%)}
-.col{position:relative;height:624px;border-left:1px solid #f2eee8;background:repeating-linear-gradient(to bottom,transparent,transparent 51px,#f0f1f1 51px,#f0f1f1 52px)}
+.col{position:relative;height:624px;border-left:1px solid #f2eee8;background-color:#fff}
+.gutter .hr.pol{font-size:.56rem;opacity:.75;right:6px}
+.kazalec-ure{display:none;position:absolute;left:0;right:0;height:0;border-top:1.5px solid #E5A82B;z-index:4;pointer-events:none}
+.kazalec-ure span{position:absolute;left:4px;top:-9px;background:#16181D;color:#fff;font-size:.62rem;font-weight:600;padding:1px 6px;border-radius:999px;font-variant-numeric:tabular-nums}
 .off-band{position:absolute;left:0;right:0;pointer-events:none;z-index:0;background:repeating-linear-gradient(45deg,rgba(28,26,25,.035),rgba(28,26,25,.035) 7px,rgba(28,26,25,.07) 7px,rgba(28,26,25,.07) 14px)}
 .off-band.arr{background:repeating-linear-gradient(45deg,rgba(176,141,87,.06),rgba(176,141,87,.06) 7px,rgba(176,141,87,.12) 7px,rgba(176,141,87,.12) 14px)}
 .ev{position:absolute;left:3px;right:3px;z-index:2;border-radius:7px;padding:2px 7px;font-size:.7rem;line-height:1.12;cursor:pointer;overflow:hidden;border-left:4px solid var(--coral);background:#f3eee7;color:var(--navy)}
@@ -141,9 +144,9 @@ body.vloga-recepcija #uvozBtn,body.vloga-recepcija #blExp,body.vloga-recepcija .
 
 /* Mesečni pregled */
 .month{background:#fff;border-radius:14px;box-shadow:0 2px 16px rgba(28,26,25,.08);padding:1rem}
-.month .mhead{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px}
+.month .mhead{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:4px}
 .month .mhead div{text-align:center;font-size:.64rem;letter-spacing:.08em;opacity:.55;text-transform:uppercase}
-.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .mcell{position:relative;min-height:74px;border:1px solid #f2eee8;border-radius:10px;background:#fff;cursor:pointer;text-align:left;padding:.4rem;color:var(--navy)}
 .mcell:hover{border-color:var(--coral)}
 .mcell .mnum{font-family:var(--serif);font-size:1.05rem}
@@ -151,8 +154,10 @@ body.vloga-recepcija #uvozBtn,body.vloga-recepcija #blExp,body.vloga-recepcija .
 .mcell.today{border-color:var(--coral);box-shadow:0 0 0 2px rgba(176,141,87,.2)}
 .mcell.off{background:repeating-linear-gradient(45deg,#fafafa,#fafafa 6px,#f2f2f2 6px,#f2f2f2 12px)}
 .mcell .mcount{position:absolute;right:.4rem;bottom:.4rem;background:var(--coral);color:var(--navy);font-size:.66rem;border-radius:999px;padding:.05rem .45rem}
+.mcell{min-width:0;overflow:hidden}
 .mcell .mpraznik{font-size:.6rem;line-height:1.15;color:#b4714f;font-weight:600;margin-top:2px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  white-space:normal;overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 @media(max-width:560px){.mcell{min-height:54px;padding:.3rem}.mcell .mnum{font-size:.9rem}.mcell .mpraznik{font-size:.52rem}}
 
 /* Nujni seznam */
@@ -764,6 +769,6 @@ body.brez-salona .preizkus-pasica{display:none}
 
 <script src="/js/dom.js?v=20261119"></script>
 <script src="/vendor/supabase-2.119.1.js"></script>
-<script src="/js/admin.js?v=20261210c"></script>
+<script src="/js/admin.js?v=20261210d"></script>
 </body>
 </html>
