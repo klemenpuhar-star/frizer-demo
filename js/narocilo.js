@@ -45,6 +45,29 @@ function kontaktSalona(){
   return 'se obrnite na salon';
 }
 function fmtTime(t){ return String(t).substring(0,5); }
+/* dodaj v koledar: Google (povezava) in .ics (Apple, Outlook) – čas Ljubljane */
+function koledarHtml(b){
+  if(!b.booking_date||!b.start_time||b.status==='preklicano'||b.status==='opravljeno') return '';
+  var d=String(b.booking_date).replace(/-/g,''), t1=fmtTime(b.start_time).replace(':','')+'00', t2=fmtTime(b.end_time||b.start_time).replace(':','')+'00';
+  var naslov=(b.services_text||b.service_name||'Termin')+(APP.ime?' – '+APP.ime:'');
+  var q='action=TEMPLATE&text='+encodeURIComponent(naslov)+'&dates='+d+'T'+t1+'/'+d+'T'+t2+'&ctz=Europe/Ljubljana&details='+encodeURIComponent('Sprememba ali preklic: '+location.href);
+  return '<div class="koledar"><span>Dodaj v koledar:</span>'
+    +'<a class="btn btn-ghost" href="https://calendar.google.com/calendar/render?'+q+'" target="_blank" rel="noopener">Google</a>'
+    +'<button type="button" class="btn btn-ghost" id="btnIcs">Apple / Outlook (.ics)</button></div>';
+}
+function prenesiIcs(b){
+  var d=String(b.booking_date).replace(/-/g,''), t1=fmtTime(b.start_time).replace(':','')+'00', t2=fmtTime(b.end_time||b.start_time).replace(':','')+'00';
+  var tx=function(v){ return String(v||'').replace(/\\/g,'\\\\').replace(/[,;]/g,function(c){return '\\'+c;}).replace(/\n/g,'\\n'); };
+  var ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Slotbee//SL','CALSCALE:GREGORIAN','BEGIN:VEVENT',
+    'UID:'+(b.id||Date.now())+'@slotbee.si','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',
+    'DTSTART;TZID=Europe/Ljubljana:'+d+'T'+t1,'DTEND;TZID=Europe/Ljubljana:'+d+'T'+t2,
+    'SUMMARY:'+tx((b.services_text||b.service_name||'Termin')+(APP.ime?' – '+APP.ime:'')),
+    'DESCRIPTION:'+tx('Sprememba ali preklic: '+location.href),'BEGIN:VALARM','TRIGGER:-PT2H','ACTION:DISPLAY','DESCRIPTION:Termin','END:VALARM',
+    'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  var url=URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'}));
+  var a=document.createElement('a'); a.href=url; a.download='termin.ics'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); },1000);
+}
 function eur(n){ if(n==null||isNaN(n)) return ''; return Number(n).toFixed(2).replace('.',',')+' €'; }
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
@@ -180,6 +203,7 @@ function renderView(){
   h+='<div class="row"><span class="k">Datum</span><span class="v">'+fmtDateSI(b.booking_date)+'</span></div>';
   if(b.booking_date) h+='<div class="row"><span class="k">Ura</span><span class="v">'+fmtTime(b.start_time)+'–'+fmtTime(b.end_time)+'</span></div>';
   if(b.total_price!=null) h+='<div class="row"><span class="k">Cena</span><span class="v">'+eur(b.total_price)+'</span></div>';
+  h+=koledarHtml(b);
 
   if(b.status==='preklicano'){
     h+='<div class="note note-bad">Ta termin je <strong>preklican</strong>. Za nov termin obiščite našo spletno stran.</div>';
@@ -197,6 +221,7 @@ function renderView(){
   app.innerHTML=h;
   var be=document.getElementById('btnEdit'); if(be) be.onclick=showEdit;
   var bc=document.getElementById('btnCancel'); if(bc) bc.onclick=cancelFlow;
+  var bi=document.getElementById('btnIcs'); if(bi) bi.onclick=function(){ prenesiIcs(b); };
 }
 
 function cancelFlow(){

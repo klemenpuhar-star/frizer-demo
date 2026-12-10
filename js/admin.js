@@ -138,10 +138,12 @@ function loadNastavitve(){
     sb.rpc('app_salon_obvestila',{s:SALON_ID}),
     sb.from('delovni_cas').select('dan,teden,nacin,od,do_'),
     sb.from('services').select('*').order('sort_order',{ascending:true}),
-    sb.from('app_kategorije').select('*').order('sort_order',{ascending:true})
+    sb.from('app_kategorije').select('*').order('sort_order',{ascending:true}),
+    sb.rpc('app_salon_podjetje',{s:SALON_ID})
   ]).then(function(r){
     if(r[0].error){ box.innerHTML='<div class="empty">Napaka: '+esc(r[0].error.message)+'</div>'; return; }
-    NS={salon:r[0].data, obv:(r[1].data||{}), dc:r[2].data||[], svc:r[3].data||[], kat:r[4].data||[]};
+    NS={salon:r[0].data, obv:(r[1].data||{}), dc:r[2].data||[], svc:r[3].data||[], kat:r[4].data||[],
+        podj:(r[5]&&!r[5].error)?(r[5].data||{}):null};
     izrisiNastavitve(box);
   });
 }
@@ -165,8 +167,15 @@ function izrisiNastavitve(box){
     +'<div class="obr-row"><label>Izbira zaposlenega pri spletnem naročanju (če ima salon zaposlene)<select id="nsIzbira">'
     +[['kdorkoli','Stranka izbere zaposlenega ali »kdorkoli prost«'],['obvezno','Stranka mora izbrati zaposlenega']].map(function(x){return '<option value="'+x[0]+'"'+((p.izbira_zaposlenega||'kdorkoli')===x[0]?' selected':'')+'>'+x[1]+'</option>';}).join('')+'</select></label></div>'
     +'<div class="d-edit-hd" style="margin-top:.9rem">Obvestila salonu</div>'
-    +'<div class="obr-row">'+nsInp('nsTg','Telegram chat ID (več z vejico)',o.telegram_chat_ids)+nsInp('nsLastTel','Mobilni lastnika (SMS ob nujni zahtevi)',o.lastnik_telefon)+'</div>'
-    +'<div class="obr-row">'+nsInp('nsMailOd','Pošiljatelj e-pošte (neobvezno)',o.email_od,'placeholder="Salon Ana <rezervacije@domena.si>"')+nsInp('nsMailOdg','Odgovori na e-pošto (neobvezno)',o.email_odgovor)+'</div>'
+    +'<p class="bl-svc" style="margin:.1rem 0 .5rem">Ob vsakem spletnem naročilu, spremembi ali preklicu stranke dobite e-pošto. Termini, ki jih vnesete sami, obvestil ne sprožijo.</p>'
+    +'<div class="obr-row">'+nsInp('nsMailObv','E-pošta za obvestila o naročilih',o.email_obvestila==='izklop'?'':o.email_obvestila,'type="email" placeholder="'+esc(k.email||'e-pošta salona')+'"')
+    +nsInp('nsMailOdg','E-pošta za odgovore strank',o.email_odgovor,'placeholder="'+esc(k.email||'e-pošta salona')+'"')+'</div>'
+    +'<label style="display:flex;flex-direction:row;gap:.45rem;align-items:center;margin:.1rem 0 .6rem"><input type="checkbox" id="nsMailObvIzk"'+(o.email_obvestila==='izklop'?' checked':'')+' style="width:auto;margin:0"> Ne pošiljaj mi e-pošte o naročilih</label>'
+    +'<div class="obr-row">'+nsInp('nsLastTel','Mobilni lastnika (SMS ob nujni zahtevi stranke)',o.lastnik_telefon)+nsInp('nsTg','Telegram chat ID (neobvezno, več z vejico)',o.telegram_chat_ids)+'</div>'
+    +(NS.podj&&lastnik?'<div class="d-edit-hd" style="margin-top:.9rem">Podatki podjetja</div>'
+      +'<p class="bl-svc" style="margin:.1rem 0 .5rem">Izpišejo se v pravilniku o zasebnosti vaše strani (upravljavec podatkov) in na računih za naročnino Slotbee.</p>'
+      +'<div class="obr-row">'+nsInp('nsPodNaziv','Naziv podjetja',NS.podj.naziv,'placeholder="npr. Ana Novak s.p."')+nsInp('nsPodDavcna','Davčna številka',NS.podj.davcna,'placeholder="npr. SI12345678"')+'</div>'
+      +'<div class="obr-row">'+nsInp('nsPodNaslov','Naslov podjetja',NS.podj.naslov,'placeholder="Ulica 1, 4000 Kranj"')+nsInp('nsPodEmail','E-pošta za račune',NS.podj.email,'type="email"')+'</div>':'')
     +'<div class="obr-btns"><button class="act save" id="nsSaveSalon"'+(lastnik?'':' disabled')+'>Shrani podatke salona</button></div>'
     +'<div class="d-edit-msg" id="nsMsgSalon"></div></div>';
 
@@ -248,8 +257,16 @@ function shraniSalon(){
     ime:nsVal('nsIme'), kratko:nsVal('nsKratko')||null, logo_url:nsVal('nsLogo')||null, sms_predpona:sms,
     kontakt:Object.assign({},NS.salon.kontakt||{},{telefon:nsVal('nsTel')||null,email:nsVal('nsEmail')||null,naslov:nsVal('nsNaslov')||null}),
     pravila:p,
-    obvestila:{telegram_chat_ids:nsVal('nsTg')||null,lastnik_telefon:nsVal('nsLastTel')||null,email_od:nsVal('nsMailOd')||null,email_odgovor:nsVal('nsMailOdg')||null}
+    obvestila:{telegram_chat_ids:nsVal('nsTg')||null,lastnik_telefon:nsVal('nsLastTel')||null,email_odgovor:nsVal('nsMailOdg')||null,
+      email_obvestila:nsChk('nsMailObvIzk')?'izklop':(nsVal('nsMailObv')||null)}
   };
+  var emRe=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+  if(nsVal('nsMailObv')&&!emRe.test(nsVal('nsMailObv'))){ nsMsg('nsMsgSalon','E-pošta za obvestila ni veljavna.',false); return; }
+  if(nsVal('nsMailOdg')&&!emRe.test(nsVal('nsMailOdg'))){ nsMsg('nsMsgSalon','E-pošta za odgovore ni veljavna.',false); return; }
+  if(NS.podj&&SALON_VLOGA==='lastnik'){
+    patch.podjetje={naziv:nsVal('nsPodNaziv')||null,naslov:nsVal('nsPodNaslov')||null,davcna:nsVal('nsPodDavcna')||null,email:nsVal('nsPodEmail')||null};
+    if(patch.podjetje.email&&!emRe.test(patch.podjetje.email)){ nsMsg('nsMsgSalon','E-pošta za račune ni veljavna.',false); return; }
+  }
   nsMsg('nsMsgSalon','Shranjujem …',true);
   /* shranjevanje prek funkcije v bazi (preveri lastnika; obvestila niso javno berljiva) */
   sb.rpc('app_shrani_salon',{s:SALON_ID, podatki:patch}).then(function(r){
@@ -2425,7 +2442,7 @@ function saveNew(){
     services_text:sel.map(function(s){return s.name+((s.kol||1)>1?(' ×'+s.kol):'');}).join(' + '),
     total_price:parseFloat(price.toFixed(2)),total_duration_min:dur,gap_after_min:gapAfter,gap_duration_min:gapDuration,
     customer_name:name,customer_phone:phone||null,customer_email:email||null,
-    booking_date:date,start_time:start,end_time:end,status:'potrjeno',note:note||null,zaposleni_id:nbZapVal()||null};
+    booking_date:date,start_time:start,end_time:end,status:'potrjeno',note:note||null,zaposleni_id:nbZapVal()||null,vir:'admin'};
   var btn=document.getElementById('nbSave');btn.disabled=true;btn.textContent='Shranjujem …';
   sb.from('bookings').insert([rec]).then(function(res){
     btn.disabled=false;btn.textContent='Shrani rezervacijo';

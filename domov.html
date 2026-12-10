@@ -215,7 +215,7 @@ section{scroll-margin-top:80px}
 /* Steps */
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;counter-reset:s}
 .step{position:relative;padding:34px 30px 32px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
-.step .num{font-family:var(--serif);font-size:3.2rem;line-height:1;color:var(--honey);font-style:italic;margin-bottom:22px}
+.step .num{font-family:var(--serif);font-size:3.2rem;line-height:1;color:var(--honey-deep);font-style:italic;margin-bottom:22px}
 .step h3{margin-bottom:10px}
 .step p{color:var(--muted);font-size:.98rem}
 .url{display:inline-flex;margin-top:16px;padding:8px 14px;border-radius:10px;background:var(--bg-2);font-size:.88rem;font-weight:500}
@@ -539,13 +539,13 @@ form.box{position:relative}
     <div class="sec-head rv">
       <span class="eyebrow">Kako deluje</span>
       <h2>Od klica do klika<br>v enem popoldnevu.</h2>
-      <p class="lead">Ni vam treba ničesar nameščati ali nastavljati sami. Vaš salon postavimo skupaj, vi pa le delite povezavo.</p>
+      <p class="lead">Ničesar ni treba nameščati. Salon registrirate sami v nekaj minutah – ali ga z vami uredimo mi. Nato le delite povezavo.</p>
     </div>
     <div class="steps">
       <div class="step rv">
         <div class="num">01</div>
-        <h3>Uredimo vaš salon</h3>
-        <p>Vpišemo storitve, cene, trajanje, zaposlene in delovni čas ter dodamo vaš logotip.</p>
+        <h3>Registrirajte salon</h3>
+        <p>Vpišete ime, dejavnost in e-pošto. Storitve za vašo dejavnost so že pripravljene, cene, zaposlene in delovni čas prilagodite po svoje.</p>
       </div>
       <div class="step rv">
         <div class="num">02</div>
@@ -625,7 +625,7 @@ form.box{position:relative}
       <ul class="spot-list">
         <li><svg><use href="#i-check"/></svg><div><b>Potrditev takoj po naročilu</b><span>po SMS in e-pošti, s povezavo za dodajanje v koledar</span></div></li>
         <li><svg><use href="#i-check"/></svg><div><b>Opomnik dan pred terminom</b><span>samodejno ob 18:00, brez vašega dela</span></div></li>
-        <li><svg><use href="#i-check"/></svg><div><b>Obvestilo vam in zaposlenemu</b><span>ob vsakem novem naročilu veste, kdo prihaja</span></div></li>
+        <li><svg><use href="#i-check"/></svg><div><b>Obvestilo vam in zaposlenemu</b><span>po e-pošti ob vsakem novem naročilu, spremembi ali preklicu</span></div></li>
       </ul>
     </div>
     <div class="chat rv" aria-hidden="true">
@@ -633,7 +633,7 @@ form.box{position:relative}
       <div class="bubble"><small>SLOTBEE</small>Termin potrjen ✓<br>Studio Velvet, čet 19. 11. ob 10:30 pri Petru. Gel lak, 25 €.</div>
       <div class="chat-time">Sreda, 18:00</div>
       <div class="bubble"><small>SLOTBEE</small>Opomnik: jutri ob 10:30 vas pričakuje Peter v Studiu Velvet. Se vidimo!</div>
-      <div class="bubble me"><small>VAŠ TELEFON</small>Novo naročilo: Lara B., čet 10:30, Gel lak (Peter)</div>
+      <div class="bubble me"><small>VAŠA E-POŠTA</small>Novo spletno naročilo: Lara B., čet 10:30, Gel lak (Peter)</div>
     </div>
   </div>
 </section>
@@ -683,7 +683,7 @@ form.box{position:relative}
           <li><svg><use href="#i-check"/></svg>Potrditve in opomniki po SMS in e-pošti</li>
           <li><svg><use href="#i-check"/></svg>Kartoteka strank</li>
         </ul>
-        <a href="#kontakt" class="btn btn-ghost" data-plan="Solo">Izberi Solo</a>
+        <a href="/registracija" class="btn btn-ghost">Preizkusi 7 dni brezplačno</a>
       </div>
       <div class="plan pop rv">
         <span class="tag">Najbolj priljubljen</span>
@@ -698,7 +698,7 @@ form.box{position:relative}
           <li><svg><use href="#i-check"/></svg>Obračun in promet po zaposlenih</li>
           <li><svg><use href="#i-check"/></svg>Vse iz paketa Solo</li>
         </ul>
-        <a href="#kontakt" class="btn btn-honey" data-plan="Salon">Izberi Salon</a>
+        <a href="/registracija" class="btn btn-honey">Preizkusi 7 dni brezplačno</a>
       </div>
       <div class="plan rv">
         <h3>Pro</h3>
@@ -712,7 +712,7 @@ form.box{position:relative}
           <li><svg><use href="#i-check"/></svg>Pomoč pri prenosu strank</li>
           <li><svg><use href="#i-check"/></svg>Vse iz paketa Salon</li>
         </ul>
-        <a href="#kontakt" class="btn btn-ghost" data-plan="Pro">Izberi Pro</a>
+        <a href="/registracija" class="btn btn-ghost">Preizkusi 7 dni brezplačno</a>
       </div>
     </div>
     <p class="price-note">Vsak paket lahko 7 dni preizkusite brezplačno, brez kartice. Cene so končne. DDV ni obračunan na podlagi 1. odstavka 94. člena ZDDV-1. SMS nad vključeno količino 0,06 €.</p>
@@ -738,7 +738,7 @@ form.box{position:relative}
       </details>
       <details>
         <summary>Kaj pa stranke, ki še vedno pokličejo?<i><svg><use href="#i-plus"/></svg></i></summary>
-        <p>Termin vpišete v koledar sami, v nekaj sekundah. Tudi te stranke prejmejo potrditev in opomnik, če to želite.</p>
+        <p>Termin vpišete v koledar sami, v nekaj sekundah. Tudi te stranke samodejno prejmejo SMS potrditev in opomnik dan prej.</p>
       </details>
       <details>
         <summary>Kako hitro lahko začnem?<i><svg><use href="#i-plus"/></svg></i></summary>
@@ -845,6 +845,7 @@ form.box{position:relative}
     <p><b>Obrazec za predstavitev:</b> ime, ime salona, dejavnost, število zaposlenih, telefon, e-pošto in sporočilo uporabimo izključno za odgovor na vaše povpraševanje in dogovor o predstavitvi (pravna podlaga: ukrepi pred sklenitvijo pogodbe, čl. 6(1)(b) GDPR). Podatke hranimo največ 12 mesecev, razen če postanete naročnik.</p>
     <p><b>Kje so podatki:</b> v podatkovni bazi Supabase v Frankfurtu (EU). Obvestilo o novem povpraševanju prejme samo skrbnik platforme. Podatkov ne prodajamo in ne delimo za oglaševanje.</p>
     <p><b>Vaše pravice:</b> dostop, popravek, izbris, omejitev obdelave in ugovor – pišite na info@slotbee.si. Pritožbo lahko vložite pri Informacijskem pooblaščencu (ip-rs.si).</p>
+    <p><b>Registracija salona:</b> podatke iz registracije (ime salona, dejavnost, ime, e-pošta, telefon) uporabimo za sklenitev in izvajanje pogodbe (čl. 6(1)(b) GDPR); nepotrjene registracije izbrišemo po 7 dneh. Podrobnosti so v <a href="/pogoji#c8">splošnih pogojih</a>.</p>
     <p><b>Stranke salonov:</b> pravilnik o zasebnosti za naročanje na termin je objavljen na strani vsakega salona.</p>
     <p><b>Piškotki:</b> ta stran ne uporablja piškotkov za sledenje ali oglaševanje.</p>
     <button type="button" class="btn btn-dark">Zapri</button>
