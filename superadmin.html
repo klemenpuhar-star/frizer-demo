@@ -222,6 +222,7 @@ input:focus,select:focus{ outline:none; border-color:var(--sb-ink); box-shadow:0
     <nav class="zavihki" aria-label="Zavihki">
       <button type="button" class="akt" data-zavihek="zSaloni">Saloni</button>
       <button type="button" data-zavihek="zPovpr">Povpraševanja <span class="st-novih hidden" id="stPovpr" aria-label="novih povpraševanj"></span></button>
+      <button type="button" data-zavihek="zPlacila">Plačila <span class="st-novih hidden" id="stPlacila" aria-label="plačil za potrditev"></span></button>
       <button type="button" data-zavihek="zKalk">Kalkulator naročnin</button>
     </nav>
 
@@ -240,6 +241,29 @@ input:focus,select:focus{ outline:none; border-color:var(--sb-ink); box-shadow:0
         <p class="namig" style="margin-bottom:6px">Obrazec »Želim predstavitev« na slotbee.si. Povpraševanja se samodejno izbrišejo po 12 mesecih (razen status »Stranka«).</p>
         <div id="povSeznam"><p class="namig">Nalagam …</p></div>
         <div class="sporocilo" id="spPovpr"></div>
+      </div>
+    </div>
+
+    <div id="zPlacila" class="hidden">
+      <div class="karta">
+        <h2 style="margin:0 0 6px">Položnice UPN za potrditev</h2>
+        <p class="namig" style="margin-bottom:10px">Ko nakazilo prispe na račun (sklic SI00 …), kliknite »Plačano« – naročnina se podaljša ali SMS dodajo samodejno. Neplačane položnice se po roku same zaprejo.</p>
+        <div id="plCaka"><p class="namig">Nalagam …</p></div>
+        <div class="sporocilo" id="spPlacila"></div>
+      </div>
+      <div class="karta">
+        <h2 style="margin:0 0 6px">Zadnja plačila</h2>
+        <div class="tabela"><table><thead><tr><th>Datum</th><th>Salon</th><th>Opis</th><th>Način</th><th class="d">Znesek</th><th>Stanje</th></tr></thead><tbody id="plZadnja"></tbody></table></div>
+      </div>
+      <div class="karta">
+        <h2 style="margin:0 0 6px">Nastavitve plačil</h2>
+        <div class="vrsta"><label>IBAN za UPN (Nataša Markuta s.p.)<input type="text" id="plIban" placeholder="SI56 0000 0000 0000 000" autocomplete="off"></label>
+          <button class="gumb" type="button" id="gPlIban" style="align-self:flex-end">Shrani IBAN</button></div>
+        <p class="namig">Brez IBAN-a plačilo z UPN salonom ni ponujeno.</p>
+        <h3 style="margin:18px 0 6px;font-size:1rem">Stripe (kartice, Apple/Google Pay, SEPA)</h3>
+        <div id="plStripe" class="namig">Preverjam …</div>
+        <button class="gumb svetel" type="button" id="gPlStripe" style="margin-top:8px">Poveži Stripe (webhook in portal)</button>
+        <div class="sporocilo" id="spPlNast"></div>
       </div>
     </div>
 
@@ -382,6 +406,6 @@ input:focus,select:focus{ outline:none; border-color:var(--sb-ink); box-shadow:0
 </main>
 <script src="/js/dom.js?v=20261119"></script>
 <script src="/vendor/supabase-2.119.1.js"></script>
-<script src="/js/superadmin.js?v=20261210"></script>
+<script src="/js/superadmin.js?v=20261210b"></script>
 </body>
 </html>

@@ -16,6 +16,9 @@
 /superadmin*
   X-Robots-Tag: noindex, nofollow
   Cache-Control: no-store
+/narocnina*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
 /narocilo*
   X-Robots-Tag: noindex, nofollow
 /n/*

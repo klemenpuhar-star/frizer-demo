@@ -42,7 +42,7 @@ $('gPrebrano').addEventListener('click', function(){
 });
 var ZAP_SALON = {}, PODJ = {}, PREIZ = {};
 function nalozi(){
-  naloziDogodke(); povStevec();
+  naloziDogodke(); povStevec(); plStevec();
   Promise.all([sb.rpc('app_superadmin_zaposleni'), sb.rpc('app_superadmin_podjetja'), sb.rpc('app_superadmin_preizkusi')]).then(function(r){
     ZAP_SALON = {}; ((r[0] && r[0].data) || []).forEach(function(x){ ZAP_SALON[x.salon_id] = x; });
     PODJ = {}; ((r[1] && r[1].data) || []).forEach(function(x){ PODJ[x.salon_id] = x.podjetje || {}; });
@@ -401,6 +401,7 @@ document.querySelectorAll('[data-zavihek]').forEach(function(b){
     });
     if(b.getAttribute('data-zavihek')==='zKalk') kNalozi();
     if(b.getAttribute('data-zavihek')==='zPovpr') povNalozi();
+    if(b.getAttribute('data-zavihek')==='zPlacila') plNalozi();
   });
 });
 
@@ -625,7 +626,7 @@ function obrNalozi(){
     kNar.filter(function(n){ return n.salon_id; }).forEach(function(n){
       var x = por[n.salon_id] || {sms:0, sms_neuspesni:0, termini:0, koledarji:1};
       var s = kSaloni[n.salon_id] || {}, ob = kPaketObseg(n, x.koledarji);
-      var placljiv = n.status === 'placuje' || n.status === 'ustanovna';
+      var placljiv = (n.status === 'placuje' || n.status === 'ustanovna') && !n.samodejno;
       var cez = Math.max(0, x.sms - ob.kvota), smsZn = cez * KS.smsDoplacilo;
       var znesek = placljiv ? ob.osnova + ob.dodZnesek + smsZn : 0;
       skupaj += znesek;
@@ -641,7 +642,7 @@ function obrNalozi(){
         '<span class="num">' + (ob.dodatni ? ob.dodatni + ' × ' + EUR.format(+ob.p.dod) : '–') + '</span>',
         '<span class="num">' + x.sms + ' / ' + ob.kvota + '</span>',
         '<span class="num">' + (cez ? cez + ' × ' + EUR.format(KS.smsDoplacilo) + ' = ' + EUR.format(smsZn) : '–') + '</span>',
-        '<b class="num">' + (placljiv ? EUR.format(znesek) : 'ni računa') + '</b>'];
+        '<b class="num">' + (placljiv ? EUR.format(znesek) : (n.samodejno ? 'plačano samodejno' : 'ni računa')) + '</b>'];
       celice.forEach(function(h, i){ var td = document.createElement('td'); if(i > 1) td.className = 'd'; td.innerHTML = h; tr.appendChild(td); });
       tb.appendChild(tr);
     });
@@ -699,4 +700,74 @@ $('gOdjava').addEventListener('click', odjava);
 $('gOdjava2').addEventListener('click', odjava);
 
 sb.auth.getSession().then(function(r){ if(r.data&&r.data.session) zacni(r.data.session); else pokazi('pogledPrijava'); });
+/* ================= plačila (UPN potrjevanje, Stripe, IBAN) ================= */
+var PL_STATUS = {caka:'čaka', placano:'plačano', preklicano:'preklicano', poteklo:'neplačano', neuspesno:'ni uspelo'};
+function plOpis(p){ return p.vrsta==='sms' ? 'Dodatni SMS ('+p.sms+')' : esc(p.namen||('Paket '+(p.paket||''))); }
+function plStevec(){
+  sb.from('app_placila').select('id', {count:'exact', head:true}).eq('status','caka').eq('nacin','upn').then(function(r){
+    var n = (r && !r.error && r.count) || 0; $('stPlacila').textContent = n; $('stPlacila').classList.toggle('hidden', !n);
+  });
+}
+function plNalozi(){
+  plStevec();
+  sb.from('app_placila').select('*, app_salons(ime,slug)').order('ustvarjeno', {ascending:false}).limit(80).then(function(r){
+    if(r.error){ $('plCaka').innerHTML = '<p class="sporocilo err">'+esc(r.error.message)+' – ali je zagnan 25_placila.sql?</p>'; return; }
+    var v = r.data || [], caka = v.filter(function(p){ return p.status==='caka' && p.nacin==='upn'; });
+    $('plCaka').innerHTML = caka.length ? caka.map(function(p){
+      var pozno = p.rok && p.rok < danesISO();
+      return '<div class="dogodek" style="align-items:center;gap:10px;flex-wrap:wrap"><span><b>'+esc(p.sklic)+'</b> · '+esc((p.app_salons||{}).ime||'')+' · '+plOpis(p)
+        +' · <b>'+EUR.format(+p.znesek)+'</b> · rok '+datumSI(p.rok)+(pozno?' <span class="opoz-paket">po roku</span>':'')+(p.aktiviral?' · vklopljen na zaupanje':'')+'</span>'
+        +'<span style="display:flex;gap:6px"><button class="gumb mali" type="button" data-pl="potrdi" data-pl-id="'+p.id+'">Plačano</button>'
+        +'<button class="gumb svetel mali" type="button" data-pl="preklici" data-pl-id="'+p.id+'">Prekliči</button></span></div>';
+    }).join('') : '<p class="namig">Ni položnic, ki čakajo na plačilo.</p>';
+    var ost = v.filter(function(p){ return !(p.status==='caka' && p.nacin==='upn'); }).slice(0,40);
+    $('plZadnja').innerHTML = ost.length ? ost.map(function(p){
+      return '<tr><td>'+new Date(p.placano_dne||p.ustvarjeno).toLocaleDateString('sl-SI')+'</td><td>'+esc((p.app_salons||{}).ime||'')+'</td><td>'+plOpis(p)
+        +(p.racun_url?' · <a href="'+esc(p.racun_url)+'" target="_blank" rel="noopener">račun</a>':'')+'</td><td>'+(p.nacin==='stripe'?'kartica/SEPA':p.nacin.toUpperCase())+'</td>'
+        +'<td class="d num">'+EUR.format(+p.znesek)+'</td><td>'+(PL_STATUS[p.status]||p.status)+'</td></tr>';
+    }).join('') : '<tr><td colspan="6" class="namig">Še ni plačil.</td></tr>';
+    $('plCaka').querySelectorAll('[data-pl]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var ak = b.getAttribute('data-pl');
+        if(ak==='potrdi' && !confirm('Nakazilo je prispelo? Naročnina se podaljša oziroma SMS se dodajo.')) return;
+        if(ak==='preklici' && !confirm('Prekličem položnico?')) return;
+        b.disabled = true;
+        sb.rpc('app_superadmin_placilo', {p_id: b.getAttribute('data-pl-id'), p_akcija: ak}).then(function(x){
+          if(x.error || !x.data || !x.data.ok){ b.disabled=false; sporoci('spPlacila', (x.error&&x.error.message)||(x.data&&x.data.napaka)||'Ni uspelo.', false); return; }
+          sporoci('spPlacila', ak==='potrdi'?'Plačilo potrjeno.':'Položnica preklicana.', true); plNalozi();
+        });
+      });
+    });
+  });
+  sb.from('app_platforma').select('nastavitve').eq('id',1).maybeSingle().then(function(r){
+    var iz = (r.data && r.data.nastavitve && r.data.nastavitve.izdajatelj) || {};
+    $('plIban').value = iz.iban ? String(iz.iban).replace(/(.{4})/g,'$1 ').trim() : '';
+  });
+  plStripe('stripe_stanje');
+}
+function plStripe(akcija){
+  $('gPlStripe').disabled = true;
+  sb.functions.invoke('placila', {body:{akcija:akcija}}).then(function(r){
+    $('gPlStripe').disabled = false;
+    var d = r.data || {};
+    if(r.error || !d.ok){ $('plStripe').innerHTML = '<span class="sporocilo err">Funkcija placila ni dosegljiva ('+esc((d&&d.napaka)||(r.error&&r.error.message)||'napaka')+').</span>'; return; }
+    if(!d.kljuc){ $('plStripe').innerHTML = 'Ključ ni vpisan. V Supabase → Edge Functions → Secrets dodajte <b>STRIPE_SECRET_KEY</b>, nato kliknite »Poveži Stripe«.'; $('gPlStripe').classList.add('hidden'); return; }
+    $('gPlStripe').classList.remove('hidden');
+    $('plStripe').innerHTML = (d.nacin==='test'?'<b>Testni način</b> (sk_test) – plačila niso prava. ':'<b>Pravi način</b> – plačila so prava. ')
+      + (d.racun ? 'Račun: '+esc(d.racun.ime||'')+' · plačila '+(d.racun.placila?'omogočena':'<b>še niso omogočena</b> (dokončajte aktivacijo v Stripe)')+'. ' : '')
+      + 'Webhook: '+(d.webhook?'nastavljen':'<b>ni nastavljen</b>')+' · Portal za stranke: '+(d.portal?'nastavljen':'<b>ni nastavljen</b>')+'.'
+      + (d.webhook ? ' Salonom je plačilo s kartico na voljo.' : ' Plačilo s kartico salonom še ni ponujeno – kliknite »Poveži Stripe«.');
+    if(akcija==='stripe_povezi') sporoci('spPlNast', 'Stripe je povezan.', true);
+  });
+}
+$('gPlStripe').addEventListener('click', function(){ plStripe('stripe_povezi'); });
+$('gPlIban').addEventListener('click', function(){
+  var b=this; b.disabled=true;
+  sb.rpc('app_superadmin_izdajatelj', {p:{iban:$('plIban').value}}).then(function(r){
+    b.disabled=false;
+    if(r.error || !r.data || !r.data.ok){ sporoci('spPlNast', (r.error&&r.error.message)||(r.data&&r.data.napaka)||'Ni shranjeno.', false); return; }
+    if(KS && KS.izdajatelj) KS.izdajatelj.iban = r.data.iban;
+    sporoci('spPlNast', r.data.iban ? 'IBAN shranjen – salonom je ponujeno plačilo z UPN.' : 'IBAN odstranjen – UPN ni ponujen.', true);
+  });
+});
 })();

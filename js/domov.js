@@ -56,9 +56,9 @@
     .then(function(x){
       if(x.ok && x.j && x.j.ok){uspeh();return}
       var k=x.j&&x.j.napaka;
-      napaka(k==='prevec'?'Povpraševanje ste že poslali. Oglasimo se kmalu.':k==='email'?'E-poštni naslov ni pravilen.':'Pošiljanje ni uspelo. Pišite nam na info@slotbee.si ali pokličite 031 217 361.');
+      napaka(k==='prevec'?'Povpraševanje ste že poslali. Oglasimo se kmalu.':k==='email'?'E-poštni naslov ni pravilen.':'Pošiljanje ni uspelo. Pišite nam na info@slotbee.si ali pokličite 040 326 769.');
     })
-    .catch(function(){napaka('Pošiljanje ni uspelo. Pišite nam na info@slotbee.si ali pokličite 031 217 361.')})
+    .catch(function(){napaka('Pošiljanje ni uspelo. Pišite nam na info@slotbee.si ali pokličite 040 326 769.')})
     .then(function(){fBtn.disabled=false;fBtn.innerHTML=t});
   });
 

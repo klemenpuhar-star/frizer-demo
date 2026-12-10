@@ -24,7 +24,7 @@ window.APP = {
   var skript = document.currentScript;
   var STRAN = (skript && skript.getAttribute('data-stran')) || 'narocanje';   // narocanje | narocilo | admin | zasebnost
   var REZERVIRANO = ['index', 'index.html', 'dostopnost', 'dostopnost.html', 'fonts', 'vendor', 'ikone', 'favicon.svg', 'apple-touch-icon.png', 'manifest.webmanifest', 'sitemap.xml', 'og-slotbee.png', 'slotbee.css', 'domov', 'domov.html', 'admin', 'admin.html', 'narocilo', 'narocilo.html', 'zasebnost',
-                     'zasebnost.html', 'n', 'nastavitve.js', 'robots.txt', 'favicon.ico', 'superadmin', 'superadmin.html', 'js', '.well-known'];
+                     'zasebnost.html', 'n', 'nastavitve.js', 'robots.txt', 'favicon.ico', 'superadmin', 'superadmin.html', 'js', '.well-known', 'narocnina', 'narocnina.html', 'registracija', 'registracija.html', 'pogoji', 'pogoji.html'];
 
   function slugIzNaslova() {
     var q = new URLSearchParams(location.search).get('s');
@@ -230,7 +230,7 @@ window.APP = {
      Stran za spremembo termina (narocilo) salon naloži sama po žetonu. */
   var slug = slugIzNaslova();
   var nalaganje;
-  if (STRAN === 'narocilo' || STRAN === 'superadmin') nalaganje = Promise.resolve(false);
+  if (STRAN === 'narocilo' || STRAN === 'superadmin' || STRAN === 'narocnina') nalaganje = Promise.resolve(false);
   else if (STRAN === 'admin') {
     // admin: salon iz ?s= ali zadnji izbrani; dokončna izbira je po prijavi (med saloni, katerih član je uporabnik)
     var zadnji = ''; try { zadnji = localStorage.getItem('admin_salon') || ''; } catch (e) {}

@@ -60,27 +60,46 @@ function izberiSalon(s){
     });
   });
 }
-/* brezplačni preizkus: pasica za lastnika/admina (app_moj_preizkus) */
+/* naročnina: pasica za lastnika/admina (preizkus, potekel, čaka plačilo, SMS porabljeni, neuspelo plačilo) */
 function prikaziPreizkus(){
   var st=document.getElementById('preizkusPasica'); if(st) st.remove();
+  var gn=document.getElementById('narocninaBtn'); if(gn) gn.remove();
   if(!(SALON_VLOGA==='lastnik'||SALON_VLOGA==='admin')) return;
   var sid=SALON_ID;
-  sb.rpc('app_moj_preizkus',{s:sid}).then(function(r){
-    var p=r&&!r.error&&r.data; if(!p||sid!==SALON_ID||document.getElementById('preizkusPasica')) return;
-    if(!p.preizkus&&!p.potekel) return;
-    var dat=function(iso){ if(!iso) return ''; var x=String(iso).slice(0,10).split('-'); return (+x[2])+'. '+(+x[1])+'. '+x[0]; };
-    var kontakt='Za nadaljevanje izberite paket: pišite na <a href="mailto:info@slotbee.si">info@slotbee.si</a> ali pokličite <a href="tel:+38631217361">031 217 361</a>.';
-    var h, cls='preizkus-pasica';
-    if(p.potekel){
-      cls+=' potekel';
-      h='<b>Brezplačni preizkus je potekel.</b> Spletno naročanje je izklopljeno – stranke se ne morejo naročiti. '
-        +'Do '+dat(p.izbris_do)+' lahko podatke pregledate in izvozite (Stranke → Izvozi v Excel), nato jih izbrišemo. '+kontakt;
-    } else {
-      var n=+p.dni, kdaj=n>1?'še '+n+' dni':(n===1?'še 1 dan':(n===0?'danes je zadnji dan':'preizkus se je iztekel'));
+  var dat=function(iso){ if(!iso) return ''; var x=String(iso).slice(0,10).split('-'); return (+x[2])+'. '+(+x[1])+'. '+x[0]; };
+  /* povezava »Naročnina« v glavi */
+  var right=document.querySelector('.topbar .right')||(document.getElementById('pwdBtn')||{}).parentNode;
+  if(right && !document.getElementById('narocninaBtn')){
+    var a=document.createElement('a'); a.id='narocninaBtn'; a.className='btn-ghost'; a.href='/narocnina'; a.textContent='Naročnina';
+    right.insertBefore(a, document.getElementById('pwdBtn'));
+  }
+  var gumb=SALON_VLOGA==='lastnik';
+  var pomoc=' Pomoč: <a href="mailto:info@slotbee.si">info@slotbee.si</a> · <a href="tel:+38640326769">040 326 769</a>.';
+  sb.rpc('app_moja_narocnina',{s:sid}).then(function(r){
+    var m=r&&!r.error&&r.data; if(!m||sid!==SALON_ID||document.getElementById('preizkusPasica')) return;
+    var h='', cls='preizkus-pasica', link=function(t){ return gumb?' <a class="pasica-gumb" href="/narocnina'+(t==='sms'?'#sms':'')+'">'+(t==='sms'?'Kupi SMS':(t==='kartica'?'Posodobi plačilo':(t==='upn'?'Prikaži položnico':'Izberi paket')))+'</a>':''; };
+    var caka=(m.cakajoca||[]).filter(function(p){ return p.vrsta==='narocnina' && p.aktiviral; })[0];
+    if(m.status==='poskus' && m.preizkus_do){
+      var n=Math.round((Date.parse(String(m.preizkus_do).slice(0,10)+'T00:00:00Z')-Date.parse(new Date().toISOString().slice(0,10)+'T00:00:00Z'))/864e5);
+      var kdaj=n>1?'še '+n+' dni':(n===1?'še 1 dan':(n===0?'danes je zadnji dan':'preizkus se je iztekel'));
       if(n<=2) cls+=' kmalu';
-      h='<b>Brezplačni preizkus</b> – '+kdaj+' (do '+dat(p.do)+'). Porabljenih SMS: '+(p.sms||0)+' od '+(p.sms_meja||20)+'. '+kontakt;
-      if((p.sms||0)>=(p.sms_meja||20)) h+=' <b>SMS v preizkusu so porabljeni</b> – potrditve in opomniki gredo samo še po e-pošti.';
+      h='<b>Brezplačni preizkus</b> – '+kdaj+' (do '+dat(m.preizkus_do)+'). Porabljenih SMS: '+(m.sms_preizkus||0)+' od '+(m.sms_kvota||20)+'.';
+      if((m.sms_preizkus||0)>=(m.sms_kvota||20)) h+=' <b>SMS v preizkusu so porabljeni</b> – potrditve in opomniki gredo samo še po e-pošti.';
+      h+=link('paket')+(gumb?'':pomoc);
+    } else if(m.potekel){
+      cls+=' potekel';
+      h='<b>Spletno naročanje je izklopljeno</b> – preizkus ali naročnina je potekla, stranke se ne morejo naročiti. '
+        +(m.izbris_do?'Podatke lahko do '+dat(m.izbris_do)+' pregledate in izvozite (Stranke → Izvozi v Excel). ':'')+link('paket')+pomoc;
+    } else if(m.stripe_status==='past_due'){
+      cls+=' potekel'; h='<b>Plačilo naročnine ni uspelo.</b> Posodobite kartico, da spletno naročanje ostane vklopljeno.'+link('kartica');
+    } else if(caka){
+      cls+=' kmalu'; h='<b>Čakamo na plačilo</b> položnice '+caka.sklic+' ('+Number(caka.znesek).toFixed(2).replace('.',',')+' €) do '+dat(caka.rok)+'.'+link('upn');
+    } else if(m.samodejno && (m.status==='placuje'||m.status==='ustanovna') && (m.sms_mesec||0)>=(m.sms_kvota||0) && !(m.sms_dobroimetje>0)){
+      cls+=' kmalu'; h='<b>SMS v paketu so ta mesec porabljeni</b> – potrditve in opomniki gredo samo po e-pošti.'+link('sms');
+    } else if(m.odpoved_ob_koncu && m.placano_do){
+      h='Naročnina je odpovedana in velja do '+dat(m.placano_do)+'.'+link('paket');
     }
+    if(!h) return;
     var d=document.createElement('div'); d.id='preizkusPasica'; d.className=cls; d.setAttribute('role','status'); d.innerHTML=h;
     var tb=document.querySelector('#appView .toolbar'); if(tb) tb.parentNode.insertBefore(d,tb);
   });
