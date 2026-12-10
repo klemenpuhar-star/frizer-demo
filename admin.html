@@ -109,6 +109,10 @@ header .who .who-mail{opacity:.65}
 .gutter .hr{position:absolute;right:6px;font-size:.64rem;opacity:.5;transform:translateY(-50%)}
 .col{position:relative;height:624px;border-left:1px solid #f2eee8;background-color:#fff}
 .gutter .hr.pol{font-size:.56rem;opacity:.75;right:6px}
+.col{touch-action:manipulation}
+.izbira-dotik{position:absolute;left:3px;right:3px;z-index:5;border:2px solid #E5A82B;background:rgba(229,168,43,.18);border-radius:6px;padding:0 0 0 6px;margin:0;font:inherit;text-align:left;cursor:pointer;display:flex;align-items:center;overflow:visible;box-sizing:border-box;animation:izbDot .12s ease-out}
+.izbira-dotik span{background:#16181D;color:#fff;font-size:.72rem;font-weight:600;padding:3px 10px;border-radius:999px;font-variant-numeric:tabular-nums;white-space:nowrap}
+@keyframes izbDot{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
 .kazalec-ure{display:none;position:absolute;left:0;right:0;height:0;border-top:1.5px solid #E5A82B;z-index:4;pointer-events:none}
 .kazalec-ure span{position:absolute;left:4px;top:-9px;background:#16181D;color:#fff;font-size:.62rem;font-weight:600;padding:1px 6px;border-radius:999px;font-variant-numeric:tabular-nums}
 .off-band{position:absolute;left:0;right:0;pointer-events:none;z-index:0;background:repeating-linear-gradient(45deg,rgba(28,26,25,.035),rgba(28,26,25,.035) 7px,rgba(28,26,25,.07) 7px,rgba(28,26,25,.07) 14px)}
@@ -769,6 +773,6 @@ body.brez-salona .preizkus-pasica{display:none}
 
 <script src="/js/dom.js?v=20261119"></script>
 <script src="/vendor/supabase-2.119.1.js"></script>
-<script src="/js/admin.js?v=20261210d"></script>
+<script src="/js/admin.js?v=20261210e"></script>
 </body>
 </html>

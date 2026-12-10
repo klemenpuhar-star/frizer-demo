@@ -1997,8 +1997,10 @@ function renderCal(days,bookings,blocks){
     SMER=0;
   }
   calScroll.querySelectorAll('.col').forEach(function(colEl){
-    if(window.matchMedia&&window.matchMedia('(hover:hover)').matches) kazalecUre(colEl);
+    var miska=window.matchMedia&&window.matchMedia('(hover:hover)').matches;
+    if(miska) kazalecUre(colEl); else izbiraDotik(colEl);
     colEl.addEventListener('dblclick',function(e){
+      if(!miska) return;
       if(e.target.closest('.ev'))return;
       var rect=colEl.getBoundingClientRect();
       var mins=H0*60 + (e.clientY-rect.top)/PXMIN;
@@ -2019,6 +2021,36 @@ function mrezaUr(){
     +'linear-gradient(to bottom,#F5F2ED 0,#F5F2ED 1px,transparent 1px);'
     +'background-size:100% '+hp+'px,100% '+(hp/2)+'px,100% '+(hp/4)+'px;background-repeat:repeat-y';
 }
+/* telefon/tablica: en dotik na prazen prostor označi 15-min okence s časom,
+   dotik na oznako (ali ponovno na isto okence) odpre novo rezervacijo */
+function izbiraDotik(colEl){
+  colEl.addEventListener('click',function(e){
+    if(e.target.closest('.ev')) return;
+    var gumb=e.target.closest('.izbira-dotik');
+    if(gumb){ e.stopPropagation(); hideTip(); odstraniIzbiro();
+      openNewAt(gumb.getAttribute('data-d'), gumb.getAttribute('data-t'), gumb.getAttribute('data-z')||null); return; }
+    hideTip();
+    var rect=colEl.getBoundingClientRect();
+    /* dotik blizu že označenega okenca (±28 px) ga odpre – ni treba zadeti natančno */
+    var obst=colEl.querySelector('.izbira-dotik');
+    if(obst){ var ob=obst.getBoundingClientRect(); if(Math.abs(e.clientY-(ob.top+ob.height/2))<=Math.max(28,ob.height/2+8)){
+      odstraniIzbiro(); openNewAt(obst.getAttribute('data-d'), obst.getAttribute('data-t'), obst.getAttribute('data-z')||null); return; } }
+    var mins=H0*60+(e.clientY-rect.top)/PXMIN;
+    mins=Math.floor(mins/15)*15;
+    if(mins<H0*60) mins=H0*60; if(mins>H1*60-15) mins=H1*60-15;
+    var cas=pad(Math.floor(mins/60))+':'+pad(mins%60);
+    odstraniIzbiro();
+    var g=document.createElement('button'); g.type='button'; g.className='izbira-dotik';
+    g.setAttribute('data-d',colEl.getAttribute('data-date')); g.setAttribute('data-t',cas);
+    if(colEl.getAttribute('data-zap')) g.setAttribute('data-z',colEl.getAttribute('data-zap'));
+    g.style.top=((mins-H0*60)*PXMIN)+'px'; g.style.height=(15*PXMIN)+'px';
+    g.setAttribute('aria-label','Nova rezervacija ob '+cas);
+    g.innerHTML='<span>+ '+cas+'</span>';
+    colEl.appendChild(g);
+  });
+}
+function odstraniIzbiro(){ document.querySelectorAll('.izbira-dotik').forEach(function(x){x.remove();}); }
+
 /* kazalec ure pod miško (namizje): črta in čas, zaokrožen na 15 min – kam bo termin vpisan ob dvokliku */
 function kazalecUre(colEl){
   var k=document.createElement('div'); k.className='kazalec-ure'; k.innerHTML='<span></span>'; colEl.appendChild(k);
