@@ -24,6 +24,10 @@
 /n/*
   X-Robots-Tag: noindex, nofollow
 
+# Skupne nastavitve: brskalnik vedno preveri novo različico
+/nastavitve.js
+  Cache-Control: no-cache
+
 # Pisave, knjižnice in ikone se ne spreminjajo (ime vsebuje različico) – dolgo predpomnjenje
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable

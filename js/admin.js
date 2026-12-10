@@ -144,6 +144,8 @@ function nsMsg(id,t,ok){ var m=document.getElementById(id); if(!m)return; m.text
 function nsInp(id,label,val,extra){ return '<label>'+label+'<input type="text" id="'+id+'" value="'+esc(val==null?'':val)+'" '+(extra||'')+'></label>'; }
 function nsBarva(id,label,val){ return '<label>'+label+'<span style="display:flex;gap:.4rem;align-items:center"><input type="color" id="'+id+'" value="'+esc(val||'#000000')+'" style="width:3rem;height:2.2rem;padding:0;border-radius:8px"><code id="'+id+'Hex" style="font-size:.78rem">'+esc(val||'')+'</code></span></label>'; }
 
+/* besedilo po dejavnosti; varovalka, če ima brskalnik še staro nastavitve.js */
+function izrazV(k,tip){ try{ if(APP.izraz) return APP.izraz(k,tip); }catch(e){} return k==='primer'?'npr. Število':'dve enaki storitvi v enem terminu'; }
 function loadNastavitve(){
   calScroll.classList.add('hidden'); nujniList.classList.add('hidden');
   document.getElementById('strankeView').classList.add('hidden'); skrijBlagajno();
@@ -164,6 +166,9 @@ function loadNastavitve(){
     NS={salon:r[0].data, obv:(r[1].data||{}), dc:r[2].data||[], svc:r[3].data||[], kat:r[4].data||[],
         podj:(r[5]&&!r[5].error)?(r[5].data||{}):null};
     izrisiNastavitve(box);
+  }).catch(function(e){
+    box.innerHTML='<div class="empty">Nastavitev ni bilo mogoče naložiti. Osvežite stran (Ctrl+F5). Če ne pomaga, pokličite 040 326 769.</div>';
+    if(window.console) console.error(e);
   });
 }
 
@@ -240,12 +245,12 @@ function izrisiNastavitve(box){
   NS.svc.forEach(function(v){ if(!kats[v.category]) kats[v.category]={ime:v.category,sort_order:v.sort_order,vec_oseb:false,oznaka_oseb:null,nujna:false,_nova:true}; });
   var kl=Object.keys(kats).map(function(k){return kats[k];}).sort(function(a,b){return (a.sort_order||0)-(b.sort_order||0);});
   h+='<div class="obr-form" style="margin-bottom:1rem"><div class="d-edit-hd">Kategorije</div>'
-    +'<p class="bl-svc" style="margin:.2rem 0 .7rem">»Izbira števila« omogoči, da stranka v enem terminu naroči storitev večkrat (npr. '+esc(APP.izraz('primerKat',s.tip))+'); trajanje in cena se pomnožita, napis pri izbiri določite sami. »Nujna« kategorija stranki ne ponudi ure, ampak odda zahtevo – vi jo pokličete in se dogovorite.</p>'
+    +'<p class="bl-svc" style="margin:.2rem 0 .7rem">»Izbira števila« omogoči, da stranka v enem terminu naroči storitev večkrat (npr. '+esc(izrazV('primerKat',s.tip))+'); trajanje in cena se pomnožita, napis pri izbiri določite sami. »Nujna« kategorija stranki ne ponudi ure, ampak odda zahtevo – vi jo pokličete in se dogovorite.</p>'
     +(kl.length?'<div class="bl-list">'+kl.map(function(x,i){
         return '<div class="bl-row" style="flex-wrap:wrap"><div class="bl-l" style="min-width:9rem"><b>'+esc(x.ime)+'</b></div>'
           +'<div class="bl-r" style="flex-wrap:wrap">'
           +'<label style="display:flex;gap:.3rem;align-items:center"><input type="checkbox" id="nsKv'+i+'"'+(x.vec_oseb?' checked':'')+'> izbira števila</label>'
-          +'<input type="text" id="nsKo'+i+'" value="'+esc(x.oznaka_oseb||'')+'" placeholder="'+esc(APP.izraz('primer',s.tip))+'" aria-label="Napis pri izbiri števila" style="width:10rem'+(x.vec_oseb?'':';display:none')+'">'
+          +'<input type="text" id="nsKo'+i+'" value="'+esc(x.oznaka_oseb||'')+'" placeholder="'+esc(izrazV('primer',s.tip))+'" aria-label="Napis pri izbiri števila" style="width:10rem'+(x.vec_oseb?'':';display:none')+'">'
           +'<label style="display:flex;gap:.3rem;align-items:center"><input type="checkbox" id="nsKn'+i+'"'+(x.nujna?' checked':'')+'> nujna</label>'
           +'</div></div>';
       }).join('')+'</div>':'<div class="empty">Kategorije nastanejo samodejno iz storitev.</div>')
