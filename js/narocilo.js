@@ -42,7 +42,7 @@ function fmtRokSI(rok){ if(!rok) return 'polnoči dan pred terminom'; var d=new 
 function kontaktSalona(){
   if(APP.telefon) return 'pokličite na <a class="tel" href="tel:'+APP.telefonIntl+'">'+esc(APP.telefon)+'</a>';
   if(APP.email) return 'pišite na <a class="tel" href="mailto:'+esc(APP.email)+'">'+esc(APP.email)+'</a>';
-  return 'se obrnite na salon';
+  return 'se obrnite na '+(APP.ime?esc(APP.ime):'ponudnika storitve');
 }
 function fmtTime(t){ return String(t).substring(0,5); }
 /* dodaj v koledar: Google (povezava) in .ics (Apple, Outlook) – čas Ljubljane */

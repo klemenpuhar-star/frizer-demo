@@ -126,7 +126,23 @@ window.APP = {
   /* Pomočniki za kategorije (prej: posebni imeni "Otroci" in "...nujni...") */
   A.katVecOseb = function (ime) { var k = A.kategorije && A.kategorije[ime]; return k ? !!k.vec_oseb : ime === 'Otroci'; };
   A.katNujna = function (ime) { var k = A.kategorije && A.kategorije[ime]; return k ? !!k.nujna : String(ime || '').toLowerCase().indexOf('nujni') >= 0; };
-  A.katOznakaOseb = function (ime) { var k = A.kategorije && A.kategorije[ime]; return (k && k.oznaka_oseb) || 'Število oseb'; };
+  A.katOznakaOseb = function (ime) { var k = A.kategorije && A.kategorije[ime]; return (k && k.oznaka_oseb) || A.izraz('stevilo'); };
+
+  /* ── Izrazi po dejavnosti (EDINI vir besedil, ki so odvisna od dejavnosti) ──
+     Slotbee je nevtralen: frizer, brivec, kozmetika, masaža, salon za živali, vulkanizer, avtomehanik …
+     Besedila, ki omenjajo osebe, otroke, živali ali vozila, se vedno vzamejo od tu – nikoli ne pišemo
+     »oseb«, »otrok«, »las« ipd. neposredno v kodo. Nova dejavnost = nov vnos tukaj (+ TIPI, IKONE). */
+  var IZRAZI = {
+    frizer:       { enote: 'oseb',   stevilo: 'Število oseb',   primer: 'Število otrok',  primerKat: 'otroško striženje za več otrok' },
+    brivec:       { enote: 'oseb',   stevilo: 'Število oseb',   primer: 'Število otrok',  primerKat: 'otroško striženje za več otrok' },
+    kozmetika:    { enote: 'oseb',   stevilo: 'Število oseb',   primer: 'Število oseb',   primerKat: 'ista storitev za dve prijateljici' },
+    masaza:       { enote: 'oseb',   stevilo: 'Število oseb',   primer: 'Število oseb',   primerKat: 'masaža za par' },
+    pasji_frizer: { enote: 'živali', stevilo: 'Število živali', primer: 'Število živali', primerKat: 'kopanje dveh psov istega lastnika' },
+    vulkanizer:   { enote: 'vozil',  stevilo: 'Število vozil',  primer: 'Število vozil',  primerKat: 'menjava koles na dveh vozilih' },
+    avtomehanik:  { enote: 'vozil',  stevilo: 'Število vozil',  primer: 'Število vozil',  primerKat: 'servis dveh vozil' },
+    drugo:        { enote: 'enot',   stevilo: 'Število',        primer: 'Število oseb',   primerKat: 'ista storitev večkrat v enem terminu' }
+  };
+  A.izraz = function (kljuc, tip) { var t = IZRAZI[tip || A.tip] || IZRAZI.drugo; return t[kljuc] != null ? t[kljuc] : IZRAZI.drugo[kljuc]; };
 
   /* Seznam salonov (prva stran brez sluga) */
   function prikaziSeznam() {

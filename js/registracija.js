@@ -23,13 +23,24 @@
       .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '');
   }
   var slugRocno = false;
-  $('r-salon').addEventListener('input', function () { if (!slugRocno) $('r-slug').value = vSlug($('r-salon').value); });
+  function prikaziPovezavo() { $('r-pov-slug').textContent = $('r-slug').value || 'vas-salon'; }
+  function odpriSlug() { $('r-slug-polje').classList.remove('hidden'); $('r-pov').classList.add('hidden'); }
+  $('r-pov-uredi').addEventListener('click', function () { odpriSlug(); $('r-slug').focus(); });
+  $('r-salon').addEventListener('input', function () { if (!slugRocno) $('r-slug').value = vSlug($('r-salon').value); prikaziPovezavo(); });
   $('r-slug').addEventListener('input', function () {
     slugRocno = true;
     var v = $('r-slug').value.toLowerCase().replace(/[čć]/g, 'c').replace(/š/g, 's').replace(/ž/g, 'z').replace(/đ/g, 'd').replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '').replace(/-{2,}/g, '-');
     if (v !== $('r-slug').value) $('r-slug').value = v;
   });
 
+  /* napaka polja izgine, ko ga uporabnik popravi */
+  [['r-salon','ime_salona'],['r-tip','tip'],['r-slug','slug'],['r-ime','ime'],['r-email','email'],['r-soglasje','soglasje']].forEach(function (x) {
+    var el = $(x[0]); if (!el) return;
+    el.addEventListener(el.tagName === 'SELECT' || el.type === 'checkbox' ? 'change' : 'input', function () {
+      el.removeAttribute('aria-invalid'); var n = document.querySelector('[data-napaka="' + x[1] + '"]'); if (n) n.textContent = '';
+      if (x[1] === 'slug') $('r-naslov').classList.remove('slabo');
+    });
+  });
   function pocistiNapake() {
     document.querySelectorAll('[data-napaka]').forEach(function (e) { e.textContent = ''; });
     document.querySelectorAll('[aria-invalid]').forEach(function (e) { e.removeAttribute('aria-invalid'); });
@@ -40,7 +51,7 @@
     var el = document.querySelector('[data-napaka="' + polje + '"]');
     var vnos = { ime_salona: 'r-salon', tip: 'r-tip', slug: 'r-slug', ime: 'r-ime', email: 'r-email', soglasje: 'r-soglasje' }[polje];
     if (el) el.textContent = besedilo;
-    if (vnos) { $(vnos).setAttribute('aria-invalid', 'true'); if (polje === 'slug') $('r-naslov').classList.add('slabo'); }
+    if (vnos) { $(vnos).setAttribute('aria-invalid', 'true'); if (polje === 'slug') { odpriSlug(); $('r-naslov').classList.add('slabo'); } }
     return vnos;
   }
   function splosnaNapaka(id, t) { var e = $(id); e.textContent = t; e.classList.remove('hidden'); }
@@ -56,9 +67,9 @@
       email: $('r-email').value.trim(), soglasje: $('r-soglasje').checked, web: $('r-web').value
     };
     var prvi = null, zabelezi = function (polje, t) { var v = napakaPolja(polje, t); if (!prvi) prvi = v; };
-    if (p.ime_salona.length < 2) zabelezi('ime_salona', 'Vpišite ime salona.');
+    if (p.ime_salona.length < 2) zabelezi('ime_salona', 'Vpišite ime salona ali podjetja.');
     if (!$('r-tip').value) zabelezi('tip', 'Izberite dejavnost.');
-    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(p.slug) || p.slug.length < 3) zabelezi('slug', 'Vsaj 3 znaki: male črke, številke in vezaji.');
+    if (p.ime_salona.length >= 2 && (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(p.slug) || p.slug.length < 3)) zabelezi('slug', 'Povezava naj ima vsaj 3 znake: male črke, številke in vezaji.');
     if (p.ime.length < 2) zabelezi('ime', 'Vpišite svoje ime in priimek.');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email)) zabelezi('email', 'E-poštni naslov ni pravilen.');
     if (!p.soglasje) zabelezi('soglasje', 'Za registracijo potrdite splošne pogoje.');
@@ -78,7 +89,7 @@
   function neveljavno(vrsta, slug) {
     if (vrsta === 'potrjeno') {
       $('n-naslov').textContent = 'Registracija je že potrjena';
-      $('n-besedilo').textContent = 'Vaš salon že obstaja' + (slug ? ' (slotbee.si/' + slug + ')' : '') + '. Prijavite se z e-pošto in geslom.';
+      $('n-besedilo').textContent = 'Vaša stran za naročanje že obstaja' + (slug ? ' (slotbee.si/' + slug + ')' : '') + '. Prijavite se z e-pošto in geslom.';
       $('n-gumb').textContent = 'Prijava'; $('n-gumb').href = '/admin';
     } else if (vrsta === 'poteklo') {
       $('n-naslov').textContent = 'Povezava je potekla';
@@ -103,7 +114,7 @@
     var g1 = $('g-1').value, g2 = $('g-2').value;
     if (g1.length < 8) { splosnaNapaka('g-err', 'Geslo naj ima vsaj 8 znakov.'); $('g-1').focus(); return; }
     if (g1 !== g2) { splosnaNapaka('g-err', 'Gesli se ne ujemata.'); $('g-2').focus(); return; }
-    var b = $('g-gumb'), t = b.innerHTML; b.disabled = true; b.textContent = 'Pripravljam salon …';
+    var b = $('g-gumb'), t = b.innerHTML; b.disabled = true; b.textContent = 'Pripravljam stran …';
     klic({ akcija: 'potrdi', t: zeton, geslo: g1 }).then(function (r) {
       b.disabled = false; b.innerHTML = t;
       if (!r || !r.ok) { splosnaNapaka('g-err', (r && r.napaka) || NAPAKA_SPLOSNA); return; }

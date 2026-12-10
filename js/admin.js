@@ -130,7 +130,7 @@ function loadNastavitve(){
   document.getElementById('strankeView').classList.add('hidden'); skrijBlagajno();
   var box=document.getElementById('nastavitveView'); box.classList.remove('hidden');
   resetMiniHeight();
-  document.getElementById('rangeLabel').textContent='Nastavitve salona';
+  document.getElementById('rangeLabel').textContent='Nastavitve';
   box.innerHTML='<div class="empty">Nalagam …</div>';
   if(jeZap()){ document.getElementById('rangeLabel').textContent='Moj urnik'; izrisiMojUrnik(box); return; }
   Promise.all([
@@ -156,7 +156,7 @@ function izrisiNastavitve(box){
   h+='<div class="obr-form" style="margin-bottom:1rem"><div class="d-edit-hd">Osnovni podatki</div>'
     +'<p class="bl-svc" style="margin:.2rem 0 .7rem">Stran za naročanje: <a href="'+esc(javni)+'" target="_blank" rel="noopener">'+esc(javni)+'</a></p>'
     +(lastnik?'':'<p class="bl-svc" style="color:#8a5a00">Podatke salona lahko spreminja samo lastnik.</p>')
-    +'<div class="obr-row">'+nsInp('nsIme','Ime salona',s.ime)+nsInp('nsKratko','Kratko ime',s.kratko)+'</div>'
+    +'<div class="obr-row">'+nsInp('nsIme','Ime (kot ga vidijo stranke)',s.ime)+nsInp('nsKratko','Kratko ime',s.kratko)+'</div>'
     +'<div class="obr-row">'+nsInp('nsTel','Telefon za stranke',k.telefon)+nsInp('nsEmail','E-pošta',k.email)+'</div>'
     +'<div class="obr-row">'+nsInp('nsNaslov','Naslov',k.naslov)+nsInp('nsLogo','Povezava do logotipa (URL)',s.logo_url,'placeholder="https://…/logo.png"')+'</div>'
     +'<div class="d-edit-hd" style="margin-top:.9rem">Pravila naročanja</div>'
@@ -176,7 +176,7 @@ function izrisiNastavitve(box){
       +'<p class="bl-svc" style="margin:.1rem 0 .5rem">Izpišejo se v pravilniku o zasebnosti vaše strani (upravljavec podatkov) in na računih za naročnino Slotbee.</p>'
       +'<div class="obr-row">'+nsInp('nsPodNaziv','Naziv podjetja',NS.podj.naziv,'placeholder="npr. Ana Novak s.p."')+nsInp('nsPodDavcna','Davčna številka',NS.podj.davcna,'placeholder="npr. SI12345678"')+'</div>'
       +'<div class="obr-row">'+nsInp('nsPodNaslov','Naslov podjetja',NS.podj.naslov,'placeholder="Ulica 1, 4000 Kranj"')+nsInp('nsPodEmail','E-pošta za račune',NS.podj.email,'type="email"')+'</div>':'')
-    +'<div class="obr-btns"><button class="act save" id="nsSaveSalon"'+(lastnik?'':' disabled')+'>Shrani podatke salona</button></div>'
+    +'<div class="obr-btns"><button class="act save" id="nsSaveSalon"'+(lastnik?'':' disabled')+'>Shrani osnovne podatke</button></div>'
     +'<div class="d-edit-msg" id="nsMsgSalon"></div></div>';
 
   /* delovni čas */
@@ -221,12 +221,12 @@ function izrisiNastavitve(box){
   NS.svc.forEach(function(v){ if(!kats[v.category]) kats[v.category]={ime:v.category,sort_order:v.sort_order,vec_oseb:false,oznaka_oseb:null,nujna:false,_nova:true}; });
   var kl=Object.keys(kats).map(function(k){return kats[k];}).sort(function(a,b){return (a.sort_order||0)-(b.sort_order||0);});
   h+='<div class="obr-form" style="margin-bottom:1rem"><div class="d-edit-hd">Kategorije</div>'
-    +'<p class="bl-svc" style="margin:.2rem 0 .7rem">»Več oseb« omogoči izbiro števila oseb v enem terminu (npr. otroci, živali). »Nujna« kategorija vodi v nujno zahtevo brez termina – salon stranko pokliče.</p>'
+    +'<p class="bl-svc" style="margin:.2rem 0 .7rem">»Izbira števila« omogoči, da stranka v enem terminu naroči storitev večkrat (npr. '+esc(APP.izraz('primerKat',s.tip))+'); trajanje in cena se pomnožita, napis pri izbiri določite sami. »Nujna« kategorija stranki ne ponudi ure, ampak odda zahtevo – vi jo pokličete in se dogovorite.</p>'
     +(kl.length?'<div class="bl-list">'+kl.map(function(x,i){
         return '<div class="bl-row" style="flex-wrap:wrap"><div class="bl-l" style="min-width:9rem"><b>'+esc(x.ime)+'</b></div>'
           +'<div class="bl-r" style="flex-wrap:wrap">'
-          +'<label style="display:flex;gap:.3rem;align-items:center"><input type="checkbox" id="nsKv'+i+'"'+(x.vec_oseb?' checked':'')+'> več oseb</label>'
-          +'<input type="text" id="nsKo'+i+'" value="'+esc(x.oznaka_oseb||'')+'" placeholder="npr. Število otrok" style="width:10rem">'
+          +'<label style="display:flex;gap:.3rem;align-items:center"><input type="checkbox" id="nsKv'+i+'"'+(x.vec_oseb?' checked':'')+'> izbira števila</label>'
+          +'<input type="text" id="nsKo'+i+'" value="'+esc(x.oznaka_oseb||'')+'" placeholder="'+esc(APP.izraz('primer',s.tip))+'" aria-label="Napis pri izbiri števila" style="width:10rem'+(x.vec_oseb?'':';display:none')+'">'
           +'<label style="display:flex;gap:.3rem;align-items:center"><input type="checkbox" id="nsKn'+i+'"'+(x.nujna?' checked':'')+'> nujna</label>'
           +'</div></div>';
       }).join('')+'</div>':'<div class="empty">Kategorije nastanejo samodejno iz storitev.</div>')
@@ -240,6 +240,8 @@ function izrisiNastavitve(box){
   document.getElementById('nsSaveSalon').addEventListener('click',shraniSalon);
   document.getElementById('nsSaveDc').addEventListener('click',function(){ shraniDelovniCas(vrstni); });
   document.getElementById('nsSaveKat').addEventListener('click',function(){ shraniKategorije(kl); });
+  kl.forEach(function(x,i){ var c=document.getElementById('nsKv'+i), o=document.getElementById('nsKo'+i);
+    if(c&&o) c.addEventListener('change',function(){ o.style.display=c.checked?'':'none'; if(c.checked&&!o.value) o.focus(); }); });
   document.getElementById('nsNovaSvc').addEventListener('click',function(){ storitevForma(null); });
   box.querySelectorAll('[data-svc]').forEach(function(btn){
     btn.addEventListener('click',function(){ var v=NS.svc.filter(function(x){return String(x.id)===btn.getAttribute('data-svc');})[0]; storitevForma(v||null); });

@@ -6,8 +6,8 @@
 <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/pisave.css">
-<title>Registracija salona – Slotbee</title>
-<meta name="description" content="Registrirajte svoj salon na Slotbee in preizkusite spletno naročanje 7 dni brezplačno, brez kartice.">
+<title>Registracija – Slotbee</title>
+<meta name="description" content="Registrirajte svoj salon ali delavnico na Slotbee in preizkusite spletno naročanje 7 dni brezplačno, brez kartice.">
 <link rel="canonical" href="https://slotbee.si/registracija">
 <meta name="theme-color" content="#FBF8F3">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -55,6 +55,9 @@ input:focus,select:focus{outline:0;border-color:var(--honey-deep);box-shadow:0 0
 .naslov:focus-within{border-color:var(--honey-deep);box-shadow:0 0 0 4px rgba(229,168,43,.18);background:#fff}
 .naslov input:focus{box-shadow:none}
 .namig{font-size:.8rem;color:var(--muted)}
+.povezava-pred{margin:6px 0 0;font-size:.84rem;color:var(--muted)}
+.povezava-pred b{color:var(--ink);font-weight:600;word-break:break-all}
+.povezava-uredi{border:0;background:none;padding:2px 4px;font:inherit;font-size:.84rem;color:var(--ink);text-decoration:underline;text-decoration-color:var(--honey);text-underline-offset:3px;cursor:pointer}
 .napaka-polja{font-size:.8rem;color:var(--err)}
 [aria-invalid="true"],.naslov.slabo{border-color:var(--err)!important}
 .soglasje{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:.9rem;color:var(--ink-2)}
@@ -105,8 +108,8 @@ footer a{color:var(--muted)}
 <main id="vsebina">
   <section class="uvod">
     <span class="eyebrow">7 dni brezplačno</span>
-    <h1>Vaš salon na spletu <em>v petih minutah.</em></h1>
-    <p class="lead">Registrirajte se, potrdite e-pošto in takoj dobite svojo stran za naročanje s koledarjem, SMS potrditvami in opomniki.</p>
+    <h1>Spletno naročanje za vaše stranke <em>v petih minutah.</em></h1>
+    <p class="lead">Registrirajte se, potrdite e-pošto in takoj dobite svojo stran za naročanje s koledarjem, SMS potrditvami in opomniki. Lastne spletne strani ne potrebujete.</p>
     <ul class="prednosti">
       <li><svg><use href="#i-check"/></svg><div><b>Brez kartice in brez vezave</b><span>Preizkus se po 7 dneh sam ustavi. Nič se ne zaračuna samodejno.</span></div></li>
       <li><svg><use href="#i-check"/></svg><div><b>Pripravljene storitve za vašo dejavnost</b><span>Cene, trajanja in delovni čas nato prilagodite v Nastavitvah.</span></div></li>
@@ -118,11 +121,12 @@ footer a{color:var(--muted)}
   <section class="karta" aria-live="polite">
     <!-- 1. obrazec -->
     <form id="obrazec" novalidate>
-      <h2>Registracija salona</h2>
+      <h2>Registracija</h2>
       <p class="pod">Vse podatke lahko kasneje spremenite.</p>
       <div class="mreza">
-        <div class="polje cela"><label for="r-salon">Ime salona ali podjetja</label><input id="r-salon" name="ime_salona" autocomplete="organization" maxlength="80" required placeholder="npr. Frizerstvo Ana"><span class="napaka-polja" data-napaka="ime_salona"></span></div>
-        <div class="polje"><label for="r-tip">Dejavnost</label>
+        <div class="polje cela"><label for="r-salon">Ime salona ali podjetja</label><input id="r-salon" name="ime_salona" autocomplete="organization" maxlength="80" required placeholder="npr. Frizerstvo Ana"><span class="napaka-polja" data-napaka="ime_salona"></span>
+          <p class="povezava-pred" id="r-pov" aria-live="polite">Vaša povezava za naročanje: <b>slotbee.si/<span id="r-pov-slug">vas-salon</span></b> <button type="button" class="povezava-uredi" id="r-pov-uredi">Spremeni</button></p></div>
+        <div class="polje cela"><label for="r-tip">Dejavnost</label>
           <select id="r-tip" name="tip" required>
             <option value="" selected disabled>– izberite –</option>
             <option value="frizer">Frizerski salon</option>
@@ -134,15 +138,15 @@ footer a{color:var(--muted)}
             <option value="avtomehanik">Avtomehanična delavnica</option>
             <option value="drugo">Drugo</option>
           </select><span class="napaka-polja" data-napaka="tip"></span></div>
-        <div class="polje"><label for="r-slug">Naslov vaše strani</label>
+        <div class="polje cela hidden" id="r-slug-polje"><label for="r-slug">Povezava za naročanje</label>
           <div class="naslov" id="r-naslov"><span>slotbee.si/</span><input id="r-slug" name="slug" maxlength="40" required autocapitalize="off" spellcheck="false" aria-describedby="r-slug-n"></div>
-          <span class="namig" id="r-slug-n">Male črke, številke in vezaji.</span><span class="napaka-polja" data-napaka="slug"></span></div>
+          <span class="namig" id="r-slug-n">To je vaša stran za naročanje na Slotbee, ki jo delite strankam (Instagram, Facebook, Google). Lastne spletne strani ne potrebujete. Male črke, številke in vezaji.</span><span class="napaka-polja" data-napaka="slug"></span></div>
         <div class="polje"><label for="r-ime">Vaše ime in priimek</label><input id="r-ime" name="ime" autocomplete="name" maxlength="80" required><span class="napaka-polja" data-napaka="ime"></span></div>
         <div class="polje"><label for="r-tel">Telefon <small>(neobvezno)</small></label><input id="r-tel" name="telefon" type="tel" autocomplete="tel" inputmode="tel" maxlength="30"></div>
         <div class="polje cela"><label for="r-email">E-pošta <small>(za prijavo in potrditev)</small></label><input id="r-email" name="email" type="email" autocomplete="email" maxlength="200" required><span class="napaka-polja" data-napaka="email"></span></div>
         <div class="hp" aria-hidden="true"><label for="r-web">Spletna stran</label><input id="r-web" name="web" tabindex="-1" autocomplete="off"></div>
         <div class="polje cela"><label class="soglasje"><input type="checkbox" id="r-soglasje" name="soglasje"> <span>Strinjam se s <a href="/pogoji" target="_blank" rel="noopener">splošnimi pogoji uporabe</a> in <a href="/pogoji#obdelava" target="_blank" rel="noopener">pogodbo o obdelavi osebnih podatkov</a>.</span></label><span class="napaka-polja" data-napaka="soglasje"></span></div>
-        <div class="polje cela"><button type="submit" class="gumb" id="r-gumb">Ustvari salon <svg><use href="#i-arrow"/></svg></button></div>
+        <div class="polje cela"><button type="submit" class="gumb" id="r-gumb">Ustvari stran za naročanje <svg><use href="#i-arrow"/></svg></button></div>
       </div>
       <p class="sporocilo err hidden" id="r-err" role="alert"></p>
       <p class="drobno">Brez kartice. Po 7 dneh se preizkus ustavi, razen če izberete paket.</p>
@@ -152,19 +156,19 @@ footer a{color:var(--muted)}
     <div id="poslano" class="stanje hidden">
       <div class="ikona"><svg><use href="#i-mail"/></svg></div>
       <h2>Preverite e-pošto</h2>
-      <p>Na <b id="p-email"></b> smo poslali povezavo za potrditev. Kliknite jo in nastavite geslo – salon bo takoj pripravljen.</p>
+      <p>Na <b id="p-email"></b> smo poslali povezavo za potrditev. Kliknite jo in nastavite geslo – vaša stran za naročanje bo takoj pripravljena.</p>
       <p class="namig">Povezava velja 48 ur. Če sporočila ni v nekaj minutah, preverite mapo z neželeno pošto ali pišite na <a href="mailto:info@slotbee.si">info@slotbee.si</a>.</p>
     </div>
 
     <!-- 3. nastavite geslo -->
     <form id="geslo" class="hidden" novalidate>
       <h2>Nastavite geslo</h2>
-      <p class="pod">Za salon <b id="g-salon"></b> · prijava z <b id="g-email"></b></p>
+      <p class="pod">Za <b id="g-salon"></b> · prijava z <b id="g-email"></b></p>
       <div class="mreza">
         <input type="email" id="g-user" autocomplete="username" class="hp" tabindex="-1" aria-hidden="true">
         <div class="polje cela"><label for="g-1">Geslo <small>(vsaj 8 znakov)</small></label><input id="g-1" type="password" autocomplete="new-password" minlength="8" required></div>
         <div class="polje cela"><label for="g-2">Ponovite geslo</label><input id="g-2" type="password" autocomplete="new-password" minlength="8" required></div>
-        <div class="polje cela"><button type="submit" class="gumb" id="g-gumb">Potrdi in ustvari salon <svg><use href="#i-arrow"/></svg></button></div>
+        <div class="polje cela"><button type="submit" class="gumb" id="g-gumb">Potrdi in ustvari stran <svg><use href="#i-arrow"/></svg></button></div>
       </div>
       <p class="sporocilo err hidden" id="g-err" role="alert"></p>
     </form>
@@ -172,7 +176,7 @@ footer a{color:var(--muted)}
     <!-- 4. končano -->
     <div id="koncano" class="stanje hidden">
       <div class="ikona"><svg><use href="#i-check"/></svg></div>
-      <h2>Vaš salon je pripravljen</h2>
+      <h2>Vaša stran za naročanje je pripravljena</h2>
       <p>Brezplačni preizkus traja do <b id="k-do"></b>. Stran za naročanje:<br><a class="povezava" id="k-url" target="_blank" rel="noopener"></a></p>
       <ol class="koraki">
         <li>Prijavite se v administracijo z e-pošto in geslom.</li>
@@ -194,6 +198,6 @@ footer a{color:var(--muted)}
 </main>
 
 <footer>Slotbee · Nataša Markuta s.p., Forme 37, 4209 Žabnica · <a href="mailto:info@slotbee.si">info@slotbee.si</a> · <a href="/">slotbee.si</a></footer>
-<script src="/js/registracija.js?v=20261210"></script>
+<script src="/js/registracija.js?v=20261210c"></script>
 </body>
 </html>
