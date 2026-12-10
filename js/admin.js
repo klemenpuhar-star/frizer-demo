@@ -53,10 +53,36 @@ function izberiSalon(s){
     var izbran=MOJI_SALONI.filter(function(x){return x.slug===zelen;})[0]||MOJI_SALONI[0];
     SALON_ID=izbran.id; SALON_VLOGA=izbran.vloga; lsSet('admin_salon',izbran.slug);
     prikaziNaziv(s.user.email);
+    prikaziPreizkus();
     izrisiIzbiroSalona();
     return (APP.slug===izbran.slug?Promise.resolve(true):APP.naloziSalon(izbran.slug)).then(function(){
       APP.vstavi(); document.title=(APP.kratko||APP.ime)+' · Admin'; return true;
     });
+  });
+}
+/* brezplačni preizkus: pasica za lastnika/admina (app_moj_preizkus) */
+function prikaziPreizkus(){
+  var st=document.getElementById('preizkusPasica'); if(st) st.remove();
+  if(!(SALON_VLOGA==='lastnik'||SALON_VLOGA==='admin')) return;
+  var sid=SALON_ID;
+  sb.rpc('app_moj_preizkus',{s:sid}).then(function(r){
+    var p=r&&!r.error&&r.data; if(!p||sid!==SALON_ID||document.getElementById('preizkusPasica')) return;
+    if(!p.preizkus&&!p.potekel) return;
+    var dat=function(iso){ if(!iso) return ''; var x=String(iso).slice(0,10).split('-'); return (+x[2])+'. '+(+x[1])+'. '+x[0]; };
+    var kontakt='Za nadaljevanje izberite paket: pišite na <a href="mailto:info@slotbee.si">info@slotbee.si</a> ali pokličite <a href="tel:+38631217361">031 217 361</a>.';
+    var h, cls='preizkus-pasica';
+    if(p.potekel){
+      cls+=' potekel';
+      h='<b>Brezplačni preizkus je potekel.</b> Spletno naročanje je izklopljeno – stranke se ne morejo naročiti. '
+        +'Do '+dat(p.izbris_do)+' lahko podatke pregledate in izvozite (Stranke → Izvozi v Excel), nato jih izbrišemo. '+kontakt;
+    } else {
+      var n=+p.dni, kdaj=n>1?'še '+n+' dni':(n===1?'še 1 dan':(n===0?'danes je zadnji dan':'preizkus se je iztekel'));
+      if(n<=2) cls+=' kmalu';
+      h='<b>Brezplačni preizkus</b> – '+kdaj+' (do '+dat(p.do)+'). Porabljenih SMS: '+(p.sms||0)+' od '+(p.sms_meja||20)+'. '+kontakt;
+      if((p.sms||0)>=(p.sms_meja||20)) h+=' <b>SMS v preizkusu so porabljeni</b> – potrditve in opomniki gredo samo še po e-pošti.';
+    }
+    var d=document.createElement('div'); d.id='preizkusPasica'; d.className=cls; d.setAttribute('role','status'); d.innerHTML=h;
+    var tb=document.querySelector('#appView .toolbar'); if(tb) tb.parentNode.insertBefore(d,tb);
   });
 }
 /* naziv podjetja salona nad e-pošto v glavi (vpiše ga skrbnik platforme v superadminu) */

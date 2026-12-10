@@ -28,6 +28,34 @@ header .desno{display:flex;gap:10px;align-items:center;font-size:.85rem;color:va
 .karta{background:#fff;border:1px solid var(--rob);border-radius:14px;padding:18px 18px 16px;margin-bottom:16px}
 .karta h2{font-size:1rem;margin-bottom:12px}
 .vrsta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+/* povpraševanja */
+.st-novih{display:inline-block;min-width:1.3em;padding:0 6px;margin-left:4px;border-radius:999px;background:#E5A82B;color:#16181D;font-size:.72rem;font-weight:700;line-height:1.5;text-align:center}
+.filtri{display:flex;gap:6px;flex-wrap:wrap}
+.filtri button{font:inherit;font-size:.8rem;padding:.35rem .8rem;border-radius:999px;border:1px solid var(--rob);background:#fff;color:var(--crna);cursor:pointer}
+.filtri button.akt{background:var(--crna);border-color:var(--crna);color:#fff}
+.povp{border-top:1px solid var(--rob);padding:14px 0;display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:14px}
+.povp:first-child{border-top:none}
+.povp h3{font-size:1rem;margin:0 0 2px}
+.povp .meta{font-size:.8rem;color:var(--siva);word-break:break-word}
+.povp .kontakt{display:flex;gap:12px;flex-wrap:wrap;font-size:.86rem;margin-top:6px}
+.povp blockquote{margin:8px 0 0;padding:8px 12px;background:var(--ozadje);border-radius:10px;font-size:.86rem;white-space:pre-wrap;word-break:break-word}
+.povp .desno{display:flex;flex-direction:column;gap:8px}
+.povp .desno label{flex:none}
+.povp textarea{font:inherit;font-size:.84rem;padding:.45rem .6rem;border:1px solid var(--rob);border-radius:9px;min-height:60px;resize:vertical;width:100%}
+.povp .gumbi{display:flex;gap:6px;flex-wrap:wrap}
+.povp .gumbi .gumb{font-size:.78rem;padding:.35rem .8rem}
+.znacka.novo{background:#FBEFD3;color:#8F6107}
+@media (max-width:640px){.povp{grid-template-columns:1fr}}
+/* preizkus */
+.preizkus{margin-top:8px;padding:8px 10px;border-radius:10px;background:#FBEFD3;font-size:.82rem;display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap}
+.preizkus.potekel{background:#FBE9E5;color:#8A2E1D}
+.preizkus.narocnik{background:#e7f2ef;color:var(--poudarek)}
+.preizkus.brez{background:var(--ozadje);color:var(--siva)}
+.preizkus b{font-weight:600}
+.preizkus .gumb{font-size:.76rem;padding:.28rem .7rem}
+.preizkus input[type=date]{font-size:.8rem;padding:.2rem .4rem}
+.preizkus .pr-trak{flex:0 0 90px;height:6px;border-radius:9px;background:rgba(0,0,0,.08);overflow:hidden}
+.preizkus .pr-trak i{display:block;height:100%;background:#A8720A}
 label{display:flex;flex-direction:column;gap:4px;flex:1 1 200px;font-size:.78rem;color:var(--siva)}
 input,select{font:inherit;font-size:.95rem;padding:.55rem .65rem;border:1px solid var(--rob);border-radius:9px;color:var(--crna);background:#fff}
 input:focus,select:focus{outline:2px solid var(--poudarek);outline-offset:1px}
@@ -193,8 +221,27 @@ input:focus,select:focus{ outline:none; border-color:var(--sb-ink); box-shadow:0
 
     <nav class="zavihki" aria-label="Zavihki">
       <button type="button" class="akt" data-zavihek="zSaloni">Saloni</button>
+      <button type="button" data-zavihek="zPovpr">Povpraševanja <span class="st-novih hidden" id="stPovpr" aria-label="novih povpraševanj"></span></button>
       <button type="button" data-zavihek="zKalk">Kalkulator naročnin</button>
     </nav>
+
+    <div id="zPovpr" class="hidden">
+      <div class="karta">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+          <h2 style="margin:0">Povpraševanja s slotbee.si</h2>
+          <div class="filtri" id="povFiltri" role="group" aria-label="Prikaži povpraševanja">
+            <button type="button" class="akt" data-povf="novo">Nova</button>
+            <button type="button" data-povf="v_obdelavi">V obdelavi</button>
+            <button type="button" data-povf="stranka">Stranke</button>
+            <button type="button" data-povf="zavrnjeno">Zavrnjena</button>
+            <button type="button" data-povf="">Vsa</button>
+          </div>
+        </div>
+        <p class="namig" style="margin-bottom:6px">Obrazec »Želim predstavitev« na slotbee.si. Povpraševanja se samodejno izbrišejo po 12 mesecih (razen status »Stranka«).</p>
+        <div id="povSeznam"><p class="namig">Nalagam …</p></div>
+        <div class="sporocilo" id="spPovpr"></div>
+      </div>
+    </div>
 
     <div id="zKalk" class="hidden">
       <div class="kpi-vrsta">
@@ -335,6 +382,6 @@ input:focus,select:focus{ outline:none; border-color:var(--sb-ink); box-shadow:0
 </main>
 <script src="/js/dom.js?v=20261119"></script>
 <script src="/vendor/supabase-2.119.1.js"></script>
-<script src="/js/superadmin.js?v=20261119b"></script>
+<script src="/js/superadmin.js?v=20261210"></script>
 </body>
 </html>

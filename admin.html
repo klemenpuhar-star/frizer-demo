@@ -634,6 +634,12 @@ header .who .who-naziv{ font-family:var(--sb-sans); }
 .bl-glavni .bl-kpi span,.bl-glavni>span,.bl-glavni>i,.bl-glavni span,.bl-glavni i{color:rgba(255,255,255,.78)!important}
 .cal-scroll:focus-visible{outline:2px solid var(--sb-honey);outline-offset:-2px}
 .vidno-skrito{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.preizkus-pasica{margin:.6rem 1.5rem 0;padding:.6rem .9rem;border-radius:12px;background:#FBEFD3;color:#3C3320;font-size:.86rem;line-height:1.5}
+.preizkus-pasica a{color:#16181D;text-decoration:underline;text-underline-offset:2px}
+.preizkus-pasica.kmalu{background:#FCE3B0}
+.preizkus-pasica.potekel{background:#FBE9E5;color:#6E2416}
+body.brez-salona .preizkus-pasica{display:none}
+@media(max-width:820px){.preizkus-pasica{margin:.6rem 1rem 0;font-size:.82rem}}
 </style>
 <link rel="stylesheet" href="/slotbee.css">
 </head>
@@ -758,6 +764,6 @@ header .who .who-naziv{ font-family:var(--sb-sans); }
 
 <script src="/js/dom.js?v=20261119"></script>
 <script src="/vendor/supabase-2.119.1.js"></script>
-<script src="/js/admin.js?v=20261201"></script>
+<script src="/js/admin.js?v=20261210"></script>
 </body>
 </html>

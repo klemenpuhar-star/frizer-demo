@@ -40,13 +40,60 @@ function naloziDogodke(){
 $('gPrebrano').addEventListener('click', function(){
   sb.from('app_dogodki_platforme').update({prebrano:true}).eq('prebrano', false).then(naloziDogodke);
 });
-var ZAP_SALON = {}, PODJ = {};
+var ZAP_SALON = {}, PODJ = {}, PREIZ = {};
 function nalozi(){
-  naloziDogodke();
-  Promise.all([sb.rpc('app_superadmin_zaposleni'), sb.rpc('app_superadmin_podjetja')]).then(function(r){
+  naloziDogodke(); povStevec();
+  Promise.all([sb.rpc('app_superadmin_zaposleni'), sb.rpc('app_superadmin_podjetja'), sb.rpc('app_superadmin_preizkusi')]).then(function(r){
     ZAP_SALON = {}; ((r[0] && r[0].data) || []).forEach(function(x){ ZAP_SALON[x.salon_id] = x; });
     PODJ = {}; ((r[1] && r[1].data) || []).forEach(function(x){ PODJ[x.salon_id] = x.podjetje || {}; });
+    PREIZ = {}; ((r[2] && !r[2].error && r[2].data) || []).forEach(function(x){ PREIZ[x.salon_id] = x; });
     nalozi2();
+  });
+}
+
+/* ================= brezplačni preizkus ================= */
+function danesISO(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function dniDo(iso){ return Math.round((Date.parse(iso+'T00:00:00Z')-Date.parse(danesISO()+'T00:00:00Z'))/864e5); }
+function datumSI(iso){ if(!iso) return ''; var p=String(iso).slice(0,10).split('-'); return (+p[2])+'. '+(+p[1])+'. '+p[0]; }
+function dodajDni(iso,n){ var d=new Date(iso+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }
+function preizkusHtml(sid){
+  var p=PREIZ[sid]; if(!p) return '';
+  var gNar='<button type="button" class="gumb svetel" data-pr="naroci" data-pr-st="placuje" data-pr-s="'+sid+'">Postal naročnik</button>'
+          +'<button type="button" class="gumb svetel" data-pr="naroci" data-pr-st="ustanovna" data-pr-s="'+sid+'">Ustanovna cena</button>';
+  if(p.status==='placuje'||p.status==='ustanovna')
+    return '<div class="preizkus narocnik"><b>Naročnik</b> · '+(p.status==='ustanovna'?'ustanovna cena':'plačuje')+'</div>';
+  if(p.status==='poskus' && p.preizkus_do){
+    var n=dniDo(p.preizkus_do), pct=Math.min(100,Math.round(100*(p.sms||0)/Math.max(1,p.sms_meja||20)));
+    var kdaj = n>1 ? 'še '+n+' dni' : (n===1 ? 'še 1 dan' : (n===0 ? 'danes zadnji dan' : 'potekel – izklop ob naslednjem pregledu'));
+    return '<div class="preizkus"><span><b>Brezplačni preizkus</b> do '+datumSI(p.preizkus_do)+' ('+kdaj+')</span>'
+      +'<span>SMS '+(p.sms||0)+'/'+(p.sms_meja||20)+'</span><span class="pr-trak" aria-hidden="true"><i style="width:'+pct+'%"></i></span>'
+      +'<span><input type="date" data-pr-do="'+sid+'" value="'+String(p.preizkus_do).slice(0,10)+'" min="'+danesISO()+'" aria-label="Nov zadnji dan preizkusa"> '
+      +'<button type="button" class="gumb svetel" data-pr="podaljsaj" data-pr-s="'+sid+'">Podaljšaj</button></span>'+gNar+'</div>';
+  }
+  if(p.status==='neaktiven' && p.izklopljen_dne)
+    return '<div class="preizkus potekel"><span><b>Preizkus potekel</b> '+datumSI(p.preizkus_do)+' – spletno naročanje izklopljeno. Rok za izbris podatkov: '+datumSI(dodajDni(String(p.izklopljen_dne).slice(0,10),30))+'</span>'
+      +'<button type="button" class="gumb svetel" data-pr="zacni" data-pr-s="'+sid+'">Nov preizkus 7 dni</button>'+gNar+'</div>';
+  if(p.status==='poskus')
+    return '<div class="preizkus brez"><span>Brez časovne omejitve (ni plačljiv)</span>'
+      +'<button type="button" class="gumb svetel" data-pr="zacni" data-pr-s="'+sid+'">Začni 7-dnevni preizkus</button>'+gNar+'</div>';
+  return '';
+}
+function preizkusAkcija(b){
+  var sid=b.getAttribute('data-pr-s'), ak=b.getAttribute('data-pr'), arg={s:sid, p_akcija:ak};
+  if(ak==='podaljsaj'){
+    var i=document.querySelector('[data-pr-do="'+sid+'"]'); if(!i||!i.value){ sporoci('sp-'+sid,'Izberite datum.',false); return; }
+    arg.p_do=i.value;
+  }
+  if(ak==='naroci'){
+    arg.p_status=b.getAttribute('data-pr-st');
+    if(!confirm('Salon postane naročnik ('+(arg.p_status==='ustanovna'?'ustanovna cena':'plačuje')+'). Preizkus se konča, spletno naročanje ostane vklopljeno. Nadaljujem?')) return;
+  }
+  if(ak==='zacni' && !confirm('Začnem nov 7-dnevni brezplačni preizkus od danes? Salon bo spet sprejemal spletna naročila.')) return;
+  b.disabled=true;
+  sb.rpc('app_superadmin_preizkus',arg).then(function(r){
+    b.disabled=false;
+    if(r.error||!r.data||!r.data.ok){ sporoci('sp-'+sid,(r.error&&r.error.message)||(r.data&&r.data.napaka)||'Ni uspelo.',false); return; }
+    nalozi();
   });
 }
 function podjetjeBesedilo(p){
@@ -89,6 +136,7 @@ function nalozi2(){
         +'<div class="meta">'+esc(TIPI[s.tip]||'drugo')+' · <a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(url)+'</a></div>'
         +'<div class="meta">Storitev: '+s.st_storitev+' · Rezervacij: '+s.st_rezervacij+' · Ustvarjen: '+new Date(s.created_at).toLocaleDateString('sl-SI')+'</div>'
         +(ZAP_SALON[s.id]?'<div class="meta">Zaposleni: '+ZAP_SALON[s.id].aktivni+' aktivnih, '+ZAP_SALON[s.id].s_prijavo+' s prijavo</div>':'')
+        +preizkusHtml(s.id)
         +'<div class="meta">'+podjetjeBesedilo(PODJ[s.id])+'</div><div data-podj-box="'+s.id+'"></div>'
         +'<div class="clani-sez" data-clani="'+s.id+'"><div class="clan-vr namig">Nalagam člane …</div></div>'
         +'<div class="clan"><input type="email" placeholder="e-pošta novega člana" data-clan-email="'+s.id+'">'
@@ -98,6 +146,7 @@ function nalozi2(){
         +'<div class="desno"><button class="gumb svetel" data-podj="'+s.id+'">Podjetje</button><button class="gumb svetel" data-aktiven="'+s.id+'" data-vrednost="'+(s.aktiven?'0':'1')+'">'+(s.aktiven?'Izklopi':'Vklopi')+'</button></div></div>';
     }).join('');
     v.forEach(function(s){ naloziClane(s.id); });
+    box.querySelectorAll('[data-pr]').forEach(function(b){ b.addEventListener('click', function(){ preizkusAkcija(b); }); });
     box.querySelectorAll('[data-podj]').forEach(function(b){ b.addEventListener('click', function(){ podjetjeForma(b.getAttribute('data-podj')); }); });
     box.querySelectorAll('[data-aktiven]').forEach(function(b){
       b.addEventListener('click', function(){
@@ -239,6 +288,7 @@ $('gUstvari').addEventListener('click', function(){
     if(!r.data||!r.data.ok){ sporoci('spUstvari',(r.data&&r.data.napaka)||'Ni uspelo.',false); return; }
     var d=r.data, url=location.origin+'/'+d.slug;
     sporoci('spUstvari','Salon je ustvarjen.',true);
+    povPoUstvarjanju(d);
     var pod={naziv:$('nPodNaziv').value, naslov:$('nPodNaslov').value, davcna:$('nPodDavcna').value, email:$('nPodEmail').value};
     if(pod.naziv||pod.naslov||pod.davcna||pod.email){
       sb.rpc('app_superadmin_podjetje',{s:d.id, p:pod}).then(function(x){
@@ -249,6 +299,7 @@ $('gUstvari').addEventListener('click', function(){
     var h='<div class="rezultat'+(d.lastnik==='povabljen'?' opoz':'')+'"><b>'+esc(ime)+'</b> je pripravljen ('+d.storitev+' storitev).<br>'
       +'Stran za naročanje: <a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(url)+'</a><br>'
       +'Administracija: <a href="'+esc(location.origin)+'/admin" target="_blank" rel="noopener">'+esc(location.origin)+'/admin</a><br>';
+    h+='Začel se je <b>brezplačni preizkus</b> (7 dni, do 20 SMS) – stanje vidite v seznamu »Vsi saloni«.<br>';
     if(d.lastnik==='povezan') h+='Lastnik <b>'+esc(email)+'</b> že ima račun in se lahko takoj prijavi.';
     else if(d.lastnik==='povabljen') h+='<b>Še en korak:</b> lastnik '+esc(email)+' še nima računa. V seznamu »Vsi saloni« pri tem salonu kliknite <b>»Ustvari račun«</b> in določite začasno geslo. Geslo sporočite lastniku osebno.';
     else h+='Salon še nima lastnika. Dodajte ga spodaj v seznamu (»Dodaj člana«).';
@@ -256,6 +307,88 @@ $('gUstvari').addEventListener('click', function(){
     $('nIme').value=''; $('nSlug').value=''; $('nEmail').value=''; $('nTel').value='';
     ['nPodNaziv','nPodNaslov','nPodDavcna','nPodEmail'].forEach(function(id){ $(id).value=''; }); $('nTip').value='-'; slugRocno=false; namigSlug();
     nalozi();
+  });
+});
+
+
+/* ================= povpraševanja s slotbee.si ================= */
+var POV_F='novo', POV_IZ=null, POV={};
+var POV_ST={novo:'Novo', v_obdelavi:'V obdelavi', stranka:'Stranka', zavrnjeno:'Zavrnjeno'};
+var POV_TIP={'Frizerski salon':'frizer','Brivnica':'brivec','Kozmetični salon':'kozmetika','Manikura / pedikura':'kozmetika',
+  'Pasji frizer':'pasji_frizer','Vulkanizer':'vulkanizer','Avtomehanik':'avtomehanik','Masaže / wellness':'masaza'};
+function povStevec(){
+  sb.from('app_povprasevanja').select('id',{count:'exact',head:true}).eq('status','novo').then(function(r){
+    var n=(r&&!r.error&&r.count)||0, el=$('stPovpr');
+    el.textContent=n; el.classList.toggle('hidden',!n);
+  });
+}
+function povNalozi(){
+  var q=sb.from('app_povprasevanja').select('*').order('cas',{ascending:false}).limit(200);
+  if(POV_F) q=q.eq('status',POV_F);
+  q.then(function(r){
+    var box=$('povSeznam');
+    if(r.error){ box.innerHTML='<p class="sporocilo err">Napaka: '+esc(r.error.message)+'</p>'; return; }
+    var v=r.data||[]; POV={}; v.forEach(function(x){ POV[x.id]=x; });
+    if(!v.length){ box.innerHTML='<p class="namig" style="padding:10px 0">'+(POV_F==='novo'?'Ni novih povpraševanj.':'Ni povpraševanj.')+'</p>'; return; }
+    box.innerHTML=v.map(function(x){
+      var opc=Object.keys(POV_ST).map(function(k){ return '<option value="'+k+'"'+(k===x.status?' selected':'')+'>'+POV_ST[k]+'</option>'; }).join('');
+      var tel=x.telefon?String(x.telefon):'';
+      return '<div class="povp"><div>'
+        +'<h3>'+esc(x.salon)+' <span class="znacka'+(x.status==='novo'?' novo':(x.status==='zavrnjeno'?' off':''))+'">'+esc(POV_ST[x.status]||x.status)+'</span></h3>'
+        +'<div class="meta">'+esc(x.dejavnost||'dejavnost ni navedena')+(x.zaposleni?' · zaposlenih: '+esc(x.zaposleni):'')
+        +' · '+new Date(x.cas).toLocaleString('sl-SI',{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'})+'</div>'
+        +'<div class="kontakt"><span>'+esc(x.ime)+'</span><a href="mailto:'+esc(x.email)+'">'+esc(x.email)+'</a>'
+        +(tel?'<a href="tel:'+esc(tel.replace(/[^\d+]/g,''))+'">'+esc(tel)+'</a>':'')+'</div>'
+        +(x.sporocilo?'<blockquote>'+esc(x.sporocilo)+'</blockquote>':'')
+        +'</div><div class="desno">'
+        +'<label>Status<select data-pov-st="'+x.id+'">'+opc+'</select></label>'
+        +'<label>Opomba (samo za vas)<textarea data-pov-op="'+x.id+'" placeholder="npr. poklical 10. 12., predstavitev v petek">'+esc(x.opomba||'')+'</textarea></label>'
+        +'<div class="gumbi"><button type="button" class="gumb" data-pov-salon="'+x.id+'">Ustvari salon</button>'
+        +'<button type="button" class="gumb svetel" data-pov-brisi="'+x.id+'">Izbriši</button></div>'
+        +'</div></div>';
+    }).join('');
+    box.querySelectorAll('[data-pov-st]').forEach(function(el){ el.addEventListener('change', function(){ povPopravi(el.getAttribute('data-pov-st'),{status:el.value}, true); }); });
+    box.querySelectorAll('[data-pov-op]').forEach(function(el){ el.addEventListener('change', function(){ povPopravi(el.getAttribute('data-pov-op'),{opomba:el.value||null}, false); }); });
+    box.querySelectorAll('[data-pov-brisi]').forEach(function(el){ el.addEventListener('click', function(){
+      var x=POV[el.getAttribute('data-pov-brisi')];
+      if(!confirm('Trajno izbrišem povpraševanje »'+x.salon+'« ('+x.email+')?')) return;
+      sb.from('app_povprasevanja').delete().eq('id',x.id).then(function(r){
+        sporoci('spPovpr', r.error?'Ni izbrisano: '+r.error.message:'Izbrisano.', !r.error); povNalozi(); povStevec();
+      });
+    }); });
+    box.querySelectorAll('[data-pov-salon]').forEach(function(el){ el.addEventListener('click', function(){ povVSalon(POV[el.getAttribute('data-pov-salon')]); }); });
+  });
+}
+function povPopravi(id, pod, osvezi){
+  sb.from('app_povprasevanja').update(pod).eq('id',id).then(function(r){
+    sporoci('spPovpr', r.error?'Ni shranjeno: '+r.error.message:'Shranjeno.', !r.error);
+    if(POV[id]) Object.assign(POV[id],pod);
+    povStevec(); if(osvezi && POV_F) povNalozi();
+  });
+}
+/* »Ustvari salon« – izpolni obrazec »Nov salon« s podatki iz povpraševanja */
+function povVSalon(x){
+  if(!x) return;
+  POV_IZ=x.id;
+  document.querySelector('[data-zavihek="zSaloni"]').click();
+  $('nIme').value=x.salon; slugRocno=false; $('nSlug').value=vSlug(x.salon); namigSlug();
+  $('nEmail').value=x.email||''; $('nTel').value=x.telefon||'';
+  $('nTip').value=POV_TIP[x.dejavnost]!==undefined?POV_TIP[x.dejavnost]:'-';
+  $('nPodNaziv').value=''; $('nPodNaslov').value=''; $('nPodDavcna').value=''; $('nPodEmail').value='';
+  sporoci('spUstvari','Podatki so prepisani iz povpraševanja – preverite jih (naslov strani, dejavnost) in kliknite »Ustvari salon«.',true);
+  $('nIme').scrollIntoView({behavior:'smooth',block:'center'}); $('nIme').focus({preventScroll:true});
+  if(x.status==='novo') povPopravi(x.id,{status:'v_obdelavi'},false);
+}
+function povPoUstvarjanju(d){
+  if(!POV_IZ) return;
+  var x=POV[POV_IZ], op=((x&&x.opomba)?x.opomba+'\n':'')+'Salon ustvarjen '+new Date().toLocaleDateString('sl-SI')+': /'+d.slug+' (preizkus 7 dni)';
+  povPopravi(POV_IZ,{status:'v_obdelavi', opomba:op},false); POV_IZ=null;
+}
+document.querySelectorAll('[data-povf]').forEach(function(b){
+  b.addEventListener('click', function(){
+    POV_F=b.getAttribute('data-povf');
+    document.querySelectorAll('[data-povf]').forEach(function(x){ x.classList.toggle('akt', x===b); });
+    povNalozi();
   });
 });
 
@@ -267,6 +400,7 @@ document.querySelectorAll('[data-zavihek]').forEach(function(b){
       $(x.getAttribute('data-zavihek')).classList.toggle('hidden', x!==b);
     });
     if(b.getAttribute('data-zavihek')==='zKalk') kNalozi();
+    if(b.getAttribute('data-zavihek')==='zPovpr') povNalozi();
   });
 });
 
